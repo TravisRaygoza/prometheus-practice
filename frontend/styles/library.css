@@ -1,0 +1,110 @@
+dialog:has(.libraryControls) {
+  width: 620px;
+  overflow: auto;
+}
+.libraryToolbar {
+  justify-content: space-between;
+  margin-top: 13px;
+  gap: 6px;
+}
+.libraryToolbar .filters {
+  margin: 0;
+}
+.libraryActions {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.libraryActions .small {
+  padding: 5px 8px;
+  color: var(--lav);
+  background: var(--night);
+  border-radius: 7px;
+}
+.libraryControls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 14px 0;
+}
+.libraryControls select,
+#otherClassics {
+  background: var(--night);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font: inherit;
+  font-size: 13px;
+  border-radius: 7px;
+  min-width: 0;
+  padding: 7px;
+}
+.libraryControls button {
+  color: var(--lav);
+  justify-self: end;
+}
+.libraryPager {
+  margin: 6px 0;
+}
+.libraryPager button {
+  border: 1px solid var(--border);
+}
+.libraryPager + .picker {
+  overflow: auto;
+  max-height: clamp(180px, 85dvh - 330px, 540px);
+  scrollbar-width: thin;
+  margin-top: 8px;
+}
+.libraryMark[data-rating='known'] {
+  color: var(--mint);
+}
+.libraryMark[data-rating='practice'] {
+  color: var(--amber);
+}
+.libraryMark[data-rating='learn'] {
+  color: var(--red);
+}
+#otherClassics {
+  margin-bottom: 10px;
+  width: 100%;
+}
+#testBody:has(.libraryFields) .caseTabs {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+  padding-bottom: 5px;
+}
+#testBody:has(.libraryFields) .case {
+  flex: none;
+  white-space: nowrap;
+}
+.libraryFields pre,
+.exampleOutput,
+.exampleInput code,
+.cost span,
+.solution h3 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#article .cost {
+  flex-wrap: wrap;
+}
+.followups li {
+  margin-bottom: 10px;
+}
+.followLink {
+  color: var(--lav);
+  margin: 12px 0;
+}
+@media (max-width: 530px) {
+  .libraryControls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .libraryPager + .picker {
+    max-height: clamp(165px, 85dvh - 380px, 400px);
+  }
+  .libraryPager + .picker button {
+    gap: 6px;
+  }
+  dialog:has(.libraryControls) {
+    padding: 14px;
+  }
+}

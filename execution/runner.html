@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Practice Python</title>
+<script type="text/plain" id="harness">
+import json
+
+def check(raw):
+    args = json.loads(raw)
+    if args['runner'] != 'practice':
+        raise ValueError("Unknown runner")
+    return practice_run(args['code'], args['inputs']['fixture'])
+</script>
+
+<script type="text/plain" id="worker">
+'use strict'
+addEventListener('message', async ({ports: [port], data: harness}) => {
+  const send = port.postMessage.bind(port)
+  const fail = () => send({type: 'failed'})
+  if (self.origin !== 'null') return fail()
+  Object.defineProperty(self, 'Worker', {value: undefined})
+  port.onmessage = async ({data: files}) => {
+    try {
+      // No network fallback. Only verified embedded files can be resolved.
+      const root = 'https://practice.invalid/'
+      self.fetch = async req => {
+        const url = typeof req === 'string' ? req : req.url || req.href
+        const name = url.startsWith(root) && url.slice(root.length)
+        if (!Object.hasOwn(files, name)) return new Response(null, {status: 404})
+        const mime = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream'
+        return new Response(files[name], {headers: {'Content-Type': mime}})
+      }
+      for (const file of ['pyodide.js', 'pyodide.asm.js']) {
+        const url = URL.createObjectURL(new Blob([files[file]], {type: 'text/javascript'}))
+        try { importScripts(url) } finally { URL.revokeObjectURL(url) }
+      }
+      const python = await loadPyodide({indexURL: root, packageBaseUrl: root, stdout() {}, stderr() {}})
+      python.runPython(harness)
+      port.onmessage = ({data}) => {
+        try {
+          python.globals.set('_case', JSON.stringify(data))
+          const raw = python.runPython('check(_case)')
+          send({type: 'result', raw})
+        } catch { fail() }
+      }
+      send({type: 'ready'})
+    } catch (err) { console.error(String(err)); fail() }
+  }
+}, {once: true})
+</script>
+
+<script>
+'use strict'
+// This document must never execute a program when opened on its own.
+if (self.origin === 'null' && parent !== self) {
+  addEventListener('message', function openRunner(event) {
+    if (event.source !== parent || event.origin !== location.origin ||
+        event.data !== 'practice:init' || event.ports.length !== 1) return
+    removeEventListener('message', openRunner)
+    const port = event.ports[0]
+    try {
+      const src = document.getElementById('worker').textContent
+      const url = URL.createObjectURL(new Blob([src], {type: 'text/javascript'}))
+      const worker = new Worker(url)
+      addEventListener('pagehide', () => { worker.terminate(); URL.revokeObjectURL(url) }, {once: true})
+      worker.postMessage(document.getElementById('harness').textContent, [port])
+    } catch (err) { console.error(String(err)); port.postMessage({type: 'failed'}) }
+  })
+}
+</script>

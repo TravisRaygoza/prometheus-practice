@@ -1,0 +1,145 @@
+dialog:has(.atlas) {
+  width: min(94vw, 620px);
+  overflow: auto;
+}
+.atlas {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.atlasIntro,
+.atlasPager,
+.atlasLaunch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.atlasIntro {
+  justify-content: space-between;
+}
+.atlasIntro button {
+  color: var(--lav);
+}
+.atlasIntro small,
+.atlasPager small,
+.atlasSource,
+.atlasEntry small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#atlasSearch {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.atlasChoices {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1.4fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.atlasChoices select {
+  background: var(--night);
+  color: var(--white);
+  font: inherit;
+  border: 1px solid #53547c;
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 0;
+}
+.atlasPager button {
+  border: 1px solid var(--border);
+}
+.atlasResults {
+  overflow-y: auto;
+  max-height: clamp(180px, 85dvh - 322px, 550px);
+  margin-top: 8px;
+  scrollbar-width: thin;
+}
+.atlasEntry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  gap: 12px;
+  text-align: left;
+  white-space: normal;
+  width: 100%;
+  padding: 12px 8px;
+  border-top: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 64px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.atlasEntry:hover,
+.atlasEntry:focus-visible {
+  background: #28274a;
+}
+.atlasEntry:focus-visible {
+  outline-offset: -3px;
+}
+.atlasEntry small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 400;
+}
+.atlasEntry .glyph {
+  color: var(--lav);
+}
+.atlasLabel {
+  text-align: right;
+  color: var(--amber);
+  font-size: 13px;
+}
+.atlasLabel[data-level='Easy'] {
+  color: var(--mint);
+}
+.atlasLabel[data-level='Hard'] {
+  color: var(--red);
+}
+.atlasCard h3 {
+  font-size: 21px;
+  font-weight: 600;
+}
+.atlasCard h4 {
+  font-size: 14px;
+  margin: 20px 0 8px;
+  color: var(--mint);
+}
+.atlasCard p {
+  margin: 10px 0;
+}
+.atlasNotice,
+.atlasPrompt {
+  background: #212042;
+  color: #dddff3;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.atlasLaunch {
+  margin: 14px 0;
+}
+.atlasSource {
+  display: block;
+  margin-top: 16px;
+}
+@media (max-width: 530px) {
+  dialog:has(.atlas) {
+    padding: 14px;
+  }
+  .atlasChoices {
+    grid-template-columns: 1fr 1.4fr;
+  }
+  .atlasChoices select:first-child {
+    grid-column: 1/-1;
+  }
+  .atlasEntry {
+    gap: 6px;
+    padding-inline: 4px;
+  }
+  .atlasIntro small {
+    font-size: 11px;
+  }
+  .atlasResults {
+    max-height: clamp(165px, 85dvh - 380px, 430px);
+  }
+}

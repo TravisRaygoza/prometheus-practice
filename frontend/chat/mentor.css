@@ -1,0 +1,116 @@
+.mentorBar {
+  margin-top: 6px;
+}
+.mentorShortcuts,
+.mentorActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mentorShortcuts .small,
+#returnInterview,
+.previewTutorEdit,
+.tryRelated,
+.mentorCard .small {
+  font-size: 12px;
+  color: var(--lav);
+  background: #211f41;
+  padding: 5px 9px;
+  border-radius: 8px;
+  min-height: 28px;
+}
+.mentorShortcuts button:first-child,
+.mentorShortcuts #returnDetour,
+#returnInterview,
+.previewTutorEdit {
+  color: var(--mint);
+}
+#returnInterview,
+.previewTutorEdit,
+.tryRelated {
+  margin-top: 7px;
+}
+.mentorCard {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: 100%;
+  max-height: min(48dvh, 460px);
+  border: 1px solid #4e507b;
+  background: #181830;
+  padding: 14px;
+  border-radius: 12px;
+  overflow: auto;
+  box-shadow: 0 14px 30px #03031888;
+  font-size: 13px;
+}
+.mentorCard small {
+  color: var(--mint);
+  display: block;
+}
+.mentorCard p {
+  margin: 5px 0;
+  color: #d0d0e9;
+}
+.mentorCard .mentorActions {
+  margin: 10px 0 14px;
+}
+.mentorChoice {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow-wrap: anywhere;
+  margin-top: 7px;
+  background: #222342;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.4;
+  font-size: 13px;
+  padding: 10px;
+}
+.mentorChoice span {
+  color: #cdcae8;
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.mentorChoice:hover,
+.mentorShortcuts button:hover {
+  background: #303157;
+}
+#dialog:has(.mentorDiff) {
+  max-width: 96vw;
+  width: 1100px;
+  overflow: auto;
+}
+.mentorColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(325px, 100%), 1fr));
+  gap: 16px;
+}
+.mentorColumns section {
+  min-width: 0;
+}
+.mentorColumns strong {
+  color: var(--lav);
+  font-size: 14px;
+}
+.mentorColumns section + section strong {
+  color: var(--mint);
+}
+.mentorColumns pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 45dvh;
+  overflow: auto;
+}
+.mentorDiff .mentorActions {
+  justify-content: flex-end;
+  gap: 12px;
+}
+.mentorDiff p {
+  color: #c8c7df;
+  font-size: 14px;
+}

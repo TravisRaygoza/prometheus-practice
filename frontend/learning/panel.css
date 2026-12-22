@@ -1,0 +1,374 @@
+dialog:has(#saveSubmission) {
+  width: 420px;
+}
+#saveSubmission {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#saveSubmission .learn-task {
+  margin: 0;
+}
+#saveSubmission .learn-field,
+#saveSubmission .row {
+  margin-top: 6px;
+}
+#saveSubmission .row {
+  justify-content: flex-end;
+}
+dialog:has(#learning) {
+  width: 582px;
+  padding: clamp(14px, 3.8vw, 22px);
+}
+#learning {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  color: #dbdcef;
+  --inset: clamp(12px, 2.5vw, 18px);
+}
+#learning .glyph {
+  width: 16px;
+  height: 16px;
+}
+#learning .row {
+  flex-wrap: wrap;
+}
+#learning .outline,
+#learning .primary {
+  padding-inline: 15px;
+}
+#learning button {
+  white-space: normal;
+}
+#learning button.small {
+  min-height: 34px;
+  padding-inline: 10px;
+}
+#learning[aria-busy='true'] button:not([role='tab']) {
+  cursor: progress;
+}
+.learn-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  background: var(--night);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.learn-tabs button {
+  color: var(--muted);
+  padding: 4px;
+}
+.learn-tabs button[aria-selected='true'] {
+  background: #343054;
+  color: var(--white);
+}
+#learnStatus {
+  padding: 8px 12px;
+  color: var(--mint);
+  background: #153239;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+#learnStatus:empty {
+  display: none;
+}
+#learnStatus.failed {
+  background: #462334;
+  color: #ffcad1;
+}
+.learn-task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 13px;
+}
+.learn-task .chip {
+  flex: none;
+}
+.learn-task strong {
+  font-size: 16px;
+  line-height: 1.26;
+}
+.learn-stats {
+  grid-template-columns: 1fr 1.14fr 0.98fr 0.98fr;
+  color: var(--muted);
+  margin: 0 0 18px;
+  gap: 0;
+}
+.learn-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding-inline: 10px;
+}
+.learn-stats div + div {
+  border-left: 1px solid var(--border);
+}
+.learn-stats div:first-child {
+  padding-left: 1px;
+}
+.learn-stats div:last-child {
+  padding-right: 0;
+}
+.learn-stats dt {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.learn-stats dd {
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--white);
+}
+.learn-suggestion,
+.learn-question {
+  background: linear-gradient(120deg, #232248, #1a1937);
+  border: 1px solid #484671;
+  border-radius: 13px;
+  padding: var(--inset);
+}
+.learn-kicker {
+  font-size: 12px;
+  color: var(--mint);
+  font-weight: 600;
+}
+.learn-suggestion h3 {
+  font-size: 18px;
+  line-height: 1.28;
+  margin: 4px 0 7px;
+}
+.learn-prompt {
+  margin-top: 7px;
+  color: #cfcbf6;
+}
+.learn-why {
+  margin-block: 6px;
+}
+.learn-why summary {
+  color: var(--lav);
+  font-size: 13px;
+  padding: 6px 0;
+  width: fit-content;
+}
+.learn-why ul {
+  line-height: 1.52;
+  font-size: 13px;
+  color: var(--muted);
+  padding-left: 20px;
+  margin: 4px 0;
+}
+.learn-launch,
+.learn-retry {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.learn-launch {
+  margin-top: 12px;
+}
+.learn-warning,
+.learn-caption {
+  line-height: 1.45;
+  display: block;
+}
+.learn-retry {
+  margin-top: 18px;
+}
+.learn-retry h3 {
+  font-size: 15px;
+}
+.learn-tools {
+  gap: 4px;
+  margin: 8px 0 -6px -10px;
+  color: var(--muted);
+}
+.learn-edit {
+  border-top: 1px solid var(--border);
+  margin-top: 13px;
+  padding-top: 12px;
+}
+.learn-edit button {
+  margin-top: 8px;
+}
+.learn-question p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--white);
+}
+.learn-field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+  color: var(--white);
+}
+.learn-costs,
+.learn-save {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  margin-block: 15px 12px;
+}
+.learn-save {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+.learn-field textarea,
+.learn-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #5e5d84;
+  border-radius: 8px;
+  color: var(--white);
+  font: inherit;
+  font-weight: 400;
+  background: var(--night);
+  resize: vertical;
+}
+.learn-costs input {
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.learn-field input::placeholder,
+.learn-field textarea::placeholder {
+  color: #9b9ec3;
+}
+.learn-field textarea:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+.learn-controls {
+  margin-top: 13px;
+  gap: 8px;
+}
+.learn-caption {
+  margin-top: 10px;
+}
+.learn-log,
+#learnSolutions {
+  margin-top: 18px;
+}
+.learn-log:empty {
+  display: none;
+}
+.learn-log h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #e0dcff;
+}
+.learn-log details,
+.learn-entry {
+  border-top: 1px solid var(--border);
+}
+.learn-log summary {
+  font-size: 13px;
+  color: var(--muted);
+}
+.learn-answer {
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+}
+.learn-answer strong {
+  display: inline-block;
+  min-width: 38px;
+  margin-right: 6px;
+}
+.learn-entry {
+  padding-block: 13px;
+}
+.learn-entry:last-child {
+  padding-bottom: 2px;
+}
+.learn-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.learn-meta button {
+  border: 1px solid #55507b;
+  color: #cec6ff;
+  flex: none;
+}
+.learn-meta small {
+  font-size: 12px;
+}
+.learn-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.learn-tags span {
+  font-size: 12px;
+  background: #262541;
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+.learn-tags .passed {
+  color: var(--mint);
+  background: #193637;
+}
+.learn-entry .codebox {
+  margin: 13px 0 0;
+  overflow: hidden;
+}
+.learn-entry .python {
+  white-space: pre;
+  max-height: 45dvh;
+}
+@media (max-width: 600px) {
+  .learn-tabs button {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .learn-tabs {
+    grid-template-columns: 1fr 1fr 1.35fr;
+  }
+  .learn-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+  }
+  .learn-stats div {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+  }
+  .learn-stats div + div {
+    border: 0;
+  }
+  .learn-stats dd {
+    font-size: 16px;
+  }
+  #learning .outline,
+  #learning .primary {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 385px) {
+  .learn-save,
+  .learn-costs {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .learn-save .primary {
+    justify-self: start;
+  }
+  .learn-controls button {
+    flex: 1;
+    min-width: 119px;
+  }
+  .learn-field input,
+  .learn-field textarea {
+    font-size: 14px;
+  }
+}

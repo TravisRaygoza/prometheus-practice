@@ -1,0 +1,263 @@
+/* The canvas always owns the same space, even at the largest pose. */
+#assistant canvas {
+  width: 42px;
+  height: 42px;
+  margin: -5px -4px -5px -7px;
+  flex: none;
+}
+#assistant[data-companion='Hidden'] canvas,
+.chat-open #assistant canvas,
+body:not(.chat-open) #assistant[data-companion]:not([data-companion='Hidden']) .glyph {
+  display: none;
+}
+.chat-heading:has(.alien-portrait) {
+  padding: 3px 8px 3px 4px;
+  background: radial-gradient(ellipse 140px 90px at 41px 48%, #251f4f, transparent);
+}
+.alien-portrait {
+  padding: 0;
+  flex: none;
+  position: relative;
+  width: clamp(78px, 25cqw, 112px);
+  aspect-ratio: 1;
+  margin-right: 5px;
+  border-radius: 17px;
+  background: radial-gradient(circle at 52% 60%, #5d4fc046, transparent 66%);
+}
+.alien-portrait canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 6px #0004);
+}
+.alien-portrait .glyph {
+  position: absolute;
+  bottom: 5px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  background: #2b254e;
+  border-radius: 50%;
+  color: #e3d5ff;
+  fill: #7f68c9;
+}
+.alien-portrait:hover {
+  background: #30295a;
+}
+.alien-portrait:hover .glyph {
+  fill: var(--mint);
+  color: var(--mint);
+}
+.alien-portrait[data-mode='Hidden'] {
+  width: 34px;
+  min-height: 32px;
+  margin-inline: 8px;
+}
+.alien-portrait[data-mode='Hidden'] canvas {
+  display: none;
+}
+.alien-portrait[data-mode='Hidden'] .glyph {
+  position: static;
+  width: 24px;
+  height: 24px;
+}
+dialog:has(#alienControls) {
+  max-height: calc(100dvh - 24px);
+}
+.alien-controls {
+  display: grid;
+  gap: 10px;
+}
+.alien-bar,
+.alien-modes {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: space-between;
+}
+.alien-modes {
+  background: #0d0d24;
+  border-radius: 10px;
+  padding: 4px;
+}
+.alien-modes button,
+#alienSound {
+  font-size: 13px;
+  padding: 0 10px;
+  min-height: 31px;
+  color: #d2cfe6;
+}
+.alien-modes button[aria-pressed='true'] {
+  background: #494073;
+  color: white;
+}
+#alienSound {
+  border: 1px solid #464364;
+}
+#alienSound[aria-pressed='true'] {
+  color: var(--mint);
+  background: #1b393e;
+}
+.alien-help {
+  font-size: 13px;
+  color: #c9c6e1;
+}
+.alien-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2px 0 13px;
+  background:
+    radial-gradient(circle at 16% 29%, #e4d3ffc2 1px, transparent 2px),
+    radial-gradient(circle at 81% 40%, #a8fff599 1.4px, transparent 2.5px),
+    radial-gradient(circle at 28% 73%, #c2baff99 1.4px, transparent 2px),
+    radial-gradient(circle at 71% 14%, #faedb988 1px, transparent 2px),
+    radial-gradient(ellipse 49% 95% at 50% 53%, #40317b, #171637 72%, #0f102b);
+  border: 1px solid #44416a;
+  border-radius: 15px;
+}
+.alien-stage canvas {
+  height: clamp(138px, 100dvh - 537px, 245px);
+  max-width: 100%;
+  object-fit: contain;
+}
+.alien-caption {
+  color: #f3efff;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 650;
+  text-align: center;
+}
+.alien-replay {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: #2f2e54;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--mint);
+}
+.alien-scenes {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 7px;
+}
+.alien-activities {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.alien-break {
+  padding: 3px 4px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #e4e1ff;
+  gap: 2px;
+  background: #242144;
+  border: 1px solid #464267;
+}
+.alien-break canvas {
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 510px) {
+  .alien-break {
+    flex-direction: column;
+    padding: 3px 0 6px;
+  }
+}
+.alien-pick {
+  grid-column: span 3;
+  flex-direction: column;
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.2;
+  gap: 1px;
+  padding: 2px 0 7px;
+  background: #212142;
+  border: 1px solid #38375b;
+  color: #e3e1ff;
+}
+.alien-pick canvas {
+  width: clamp(38px, 6dvh, 54px);
+  height: auto;
+}
+.alien-pick.comic {
+  grid-column: span 5;
+  flex-direction: row;
+  padding: 3px 5px;
+  gap: 4px;
+}
+.alien-pick.comic canvas {
+  width: clamp(34px, 5.5dvh, 48px);
+}
+.alien-pick[aria-pressed='true'],
+.alien-break[aria-pressed='true'] {
+  background: #1b4244;
+  border-color: #61e8ce;
+  color: var(--mint);
+}
+@container (max-width:355px) {
+  .chat-heading .icon {
+    width: 27px;
+    padding: 0;
+  }
+  .alien-portrait {
+    width: 74px;
+  }
+}
+@media (max-height: 580px) {
+  .alien-portrait {
+    width: 48px;
+  }
+  .alien-portrait .glyph {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  dialog:has(#alienControls) {
+    padding: 13px;
+  }
+  .alien-controls {
+    gap: 9px;
+  }
+  .alien-bar {
+    flex-wrap: wrap;
+  }
+  .alien-modes button,
+  #alienSound {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .alien-scenes {
+    gap: 4px;
+  }
+  .alien-pick {
+    font-size: 11px;
+  }
+  .alien-stage canvas {
+    height: clamp(123px, 100dvh - 535px, 195px);
+  }
+  .alien-caption {
+    font-size: 14px;
+  }
+  .alien-replay {
+    bottom: auto;
+    top: 8px;
+    right: 8px;
+  }
+  .alien-pick.comic {
+    flex-direction: column;
+    gap: 0;
+    padding: 1px 0 6px;
+  }
+}
+@media (max-width: 915px) {
+  #assistant canvas {
+    margin: -5px;
+    width: 36px;
+    height: 36px;
+  }
+}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 40'%3E%3Cpath fill='%2360f0d0' d='M13 0C18 13 0 14 1 27c.5 5 4 10 10 12C5 27 25 24 20 10c-1-4-4-7-7-10Z M16 40c-5-10 9-14 8-23 13 16-6 18-8 23Z'/%3E%3C/svg%3E">
+  <title>Prometheus Practice</title>
+  <link rel="stylesheet" href="/practice/workspace.css">
+  <script type="module" src="/practice/workspace.js"></script>
+</head>
+<body>
+<header id="workspaceHeader" hidden>
+  <div class="brand">
+    <svg viewBox="0 0 29 40" width="27" height="36" aria-hidden="true"><path fill="currentColor" d="M13 0C18 13 0 14 1 27c.5 5 4 10 10 12C5 27 25 24 20 10c-1-4-4-7-7-10Z M16 40c-5-10 9-14 8-23 13 16-6 18-8 23Z"/></svg>
+    <span>Prometheus <b>Practice</b></span>
+  </div>
+  <button id="browse" aria-haspopup="dialog"><span data-icon="library"></span>Problems <span data-icon="down"></span></button>
+  <button id="today" aria-haspopup="dialog">Today</button>
+  <button id="exams" aria-haspopup="dialog">Exams</button>
+  <button id="review" aria-haspopup="dialog" title="Review attempts, complexity and saved solutions">Review</button>
+  <button id="backups" class="icon" aria-haspopup="dialog" data-icon="cloud" title="Backups and Jun Li history" aria-label="Backups and Jun Li history"></button>
+  <span id="retryBadge" hidden>Independent retry</span>
+  <button id="leaveRetry" hidden title="Return to coaching and record assistance">Return to coaching</button>
+  <div class="spacer"></div>
+  <button id="assistant" aria-label="Prometheus" aria-expanded="false" aria-controls="chat" title="Toggle Prometheus">
+    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 3 6.8 3 11c0 2.6 1 4.5 3 6l-1 4 5-2h2c5.5 0 9-3.5 9-8S17.5 3 12 3ZM8 11h.2m3.7 0h.2m3.7 0h.2"/></svg>
+    <span>Prometheus</span>
+  </button>
+  <button class="icon desktop" id="keys" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts"><span data-icon="keyboard"></span><kbd>Ctrl + ;</kbd></button>
+  <div class="switch desktop" aria-label="Layout">
+    <button id="standard" aria-pressed="true"><span data-icon="panels"></span>Standard</button>
+    <button id="focus" aria-pressed="false"><span data-icon="expand"></span>Focus</button>
+  </div>
+</header>
+<div id="opening" role="status">Opening your workspace…</div>
+<div id="retryElsewhere" role="status">Independent retry in another tab. Finish it there to return to this draft.</div>
+<div id="workspace" hidden>
+  <section id="todayBar" aria-label="Daily plan" hidden></section>
+  <nav id="mobile" aria-label="Workspace">
+    <button id="read">Problem</button><button id="write">Code</button>
+    <button id="mobileNext" aria-label="Next problem">Next<span data-icon="right"></span></button>
+  </nav>
+  <div id="workarea">
+  <main id="codingArea">
+    <section id="lesson" aria-label="Problem">
+      <div class="problemHead">
+        <div class="row"><span class="breadcrumb" id="source"></span><div class="spacer"></div>
+          <button class="icon" id="rate" aria-label="Rate understanding"></button>
+          <button class="icon" id="flag" data-icon="flag" aria-label="Flag problem" title="Flag for practice"></button>
+        </div>
+        <div id="variants" hidden>
+          <button id="realWorld" aria-pressed="false">Real World</button>
+          <button id="classic" aria-pressed="false">Classic</button>
+        </div>
+        <select id="otherClassics" aria-label="Related Classic versions" hidden></select>
+        <div class="row title"><h1 id="title"></h1><span id="difficulty"></span><span id="solved" hidden><span data-icon="check"></span>Solved</span></div>
+        <div class="tabs" id="lessonTabs">
+          <button id="description" aria-pressed="true">Description</button>
+          <button id="solutions" aria-pressed="false" title="View reference code and mark this attempt assisted">Solutions</button>
+          <button id="history" aria-pressed="false">History</button>
+        </div>
+      </div>
+      <article id="article" tabindex="0"></article>
+    </section>
+    <div id="split" role="separator" aria-label="Resize problem" aria-valuemin="30" aria-valuemax="60" aria-valuenow="41" tabindex="0" aria-orientation="vertical"></div>
+    <section id="coding" aria-label="Python workspace">
+      <div class="toolbar row">
+        <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#86bcff" fill-rule="evenodd" d="M12 1c-5 0-5 1-5 5h5v1H5Q1 7 1 12q0 5 4.5 5v-1q0-5 4.5-5h4q3 0 3-3V5q0-4-5-4Zm-2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>
+          <path fill="#ffdf83" fill-rule="evenodd" d="M12 23q5 0 5-5h-5v-1h7q4 0 4-5 0-5-5-5v1q0 4-4 4h-4q-3.5 0-3.5 4v3q0 4 5.5 4Zm2-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>
+        </svg>
+        <strong>Python 3</strong><div class="spacer"></div>
+        <span id="saveState" aria-live="polite"></span>
+        <button class="icon" id="editorKeys" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts" data-icon="keyboard"></button>
+        <button class="icon" id="export" data-icon="download" aria-label="Download draft" title="Download your Python draft"></button>
+        <button id="ghost" title="Ghost Code · Viewing guidance records assistance" aria-label="Ghost Code" aria-pressed="false">Ghost</button>
+        <button id="clean" aria-label="Clean code" title="Clean code · Restore starter code in this attempt">Clean<span> code</span></button>
+        <button id="reset" title="Save this draft to history and start a fresh attempt"><span data-icon="reset"></span>Reset</button>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+      <div id="editor"></div>
+      <div class="statusbar"><span id="helpStatus"></span><div class="spacer"></div><span id="position"></span><span class="desktop">Spaces: 4</span></div>
+      <div id="traySplit" role="separator" aria-label="Resize results" aria-valuemin="20" aria-valuemax="70" aria-valuenow="38" tabindex="0" aria-orientation="horizontal"></div>
+      <section id="tray" aria-label="Test panel">
+        <div class="tabs" id="trayTabs">
+          <button id="cases" aria-pressed="true"><span data-icon="tests"></span>Test cases</button>
+          <button id="results" aria-pressed="false">Results</button>
+          <div class="spacer"></div>
+          <button class="icon" id="collapse" aria-label="Collapse test panel" title="Collapse test panel (Esc)" data-icon="down"></button>
+        </div>
+        <div id="testBody" tabindex="0"></div>
+      </section>
+      <footer class="row">
+        <div id="problemSteps" role="group" aria-label="Change problem">
+          <button id="previousProblem" aria-label="Previous problem" title="Previous problem (Ctrl + P)" data-icon="left"></button>
+          <button id="nextProblem" aria-label="Next problem" title="Next problem (Ctrl + N)">Next<span data-icon="right"></span></button>
+        </div>
+        <div id="runOutcome"><span id="runStatus" role="status"></span></div>
+        <button id="run" class="outline" title="Run examples (Ctrl + Enter)"><span data-icon="play"></span>Run</button>
+        <button id="submit" class="primary" title="Submit all tests (Ctrl + Shift + Enter)">Submit<span data-icon="send"></span></button>
+        <button id="stop" class="outline" hidden><span data-icon="stop"></span>Stop</button>
+      </footer>
+    </section>
+  </main>
+  <div id="interview" hidden></div>
+  <aside id="chat" aria-label="Prometheus chat"></aside>
+  </div>
+</div>
+<dialog id="dialog" aria-labelledby="modalTitle">
+  <div class="row"><h2 id="modalTitle"></h2><div class="spacer"></div><button id="close" class="icon" data-icon="x" aria-label="Close"></button></div>
+  <div id="modalBody"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

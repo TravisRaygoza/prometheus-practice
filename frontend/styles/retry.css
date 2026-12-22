@@ -1,0 +1,99 @@
+#review {
+  color: var(--lav);
+  font-size: 15px;
+  padding-inline: 8px;
+}
+#complexityPrompt {
+  color: var(--mint);
+  background: #16343a;
+  border-color: #345a59;
+  margin-left: auto;
+}
+.verdict:has(#complexityPrompt) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.discussing #review,
+#retryElsewhere,
+.retry-elsewhere > :not(#retryElsewhere),
+.independent
+  :is(
+    #review,
+    #chat,
+    #assistant,
+    #browse,
+    #history,
+    #solutions,
+    #ghost,
+    #variants,
+    #reset,
+    #rate,
+    #flag,
+    #solved,
+    #keys
+  ) {
+  display: none !important;
+}
+.retry-elsewhere #retryElsewhere {
+  display: block;
+  margin: auto;
+  padding: 20px;
+}
+#retryBadge {
+  color: var(--lav);
+  font-weight: 650;
+}
+#leaveRetry {
+  color: var(--mint);
+  border-color: #345a59;
+}
+.independent #helpStatus {
+  color: var(--lav);
+}
+@media (max-width: 990px) {
+  header:has(#review) {
+    gap: 9px;
+  }
+  #review {
+    font-size: 14px;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 760px) {
+  header:has(#review) {
+    gap: 7px;
+    padding-inline: 10px;
+  }
+  .brand b,
+  .independent .brand span {
+    display: none;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .independent .spacer {
+    display: none;
+  }
+  #leaveRetry {
+    padding-inline: 7px;
+    font-size: 12px;
+    margin-left: auto;
+  }
+  #retryBadge {
+    font-size: 13px;
+  }
+}
+@media (max-width: 465px) {
+  .brand span {
+    display: none;
+  }
+  .brand {
+    padding-right: 3px;
+  }
+}
+@media (max-width: 365px) {
+  .independent .brand {
+    display: none;
+  }
+}

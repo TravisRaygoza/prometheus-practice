@@ -1,0 +1,47 @@
+.workshop .studyField textarea {
+  font: inherit;
+  font-size: 14px;
+  color: var(--white);
+  background: var(--night);
+  border: 1px solid #575882;
+  resize: vertical;
+  min-width: 0;
+  min-height: 66px;
+  border-radius: 10px;
+  padding: 10px;
+  line-height: 1.5;
+}
+.generatedPreview {
+  padding: 16px;
+  border: 1px solid #53547c;
+  border-radius: 12px;
+  background: #13142c;
+}
+.generatedPreview strong {
+  color: var(--mint);
+  font-size: 16px;
+}
+.generatedPreview p {
+  margin-bottom: 0;
+  white-space: pre-line;
+}
+.workshop [data-state='ready'] {
+  color: var(--mint);
+}
+.workshop [data-state='failed'] {
+  color: #ffaaaa;
+}
+.workshop .studyField {
+  min-width: 0;
+}
+.workshop > .small {
+  align-self: flex-start;
+}
+.workshop .row {
+  justify-content: flex-end;
+}
+@media (max-width: 490px) {
+  .workshop .studyGrid {
+    grid-template-columns: 1fr;
+  }
+}

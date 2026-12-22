@@ -1,0 +1,131 @@
+.independent #backups {
+  display: none;
+}
+dialog:has(.backup) {
+  width: min(93vw, 580px);
+  max-height: 88dvh;
+  overflow: auto;
+}
+.backup {
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.backup h3 {
+  font-size: 17px;
+  margin: 4px 0;
+}
+.backup-content,
+.backup-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.backup-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--night);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.backup-item > small:first-child {
+  color: var(--lav);
+}
+.backup-item button,
+.backup-content > button {
+  align-self: flex-start;
+  white-space: normal;
+  height: auto;
+  padding: 8px 14px;
+}
+.backup button.danger {
+  border-color: #f2888a;
+  color: #ffacaa;
+}
+.backup .conflict {
+  color: #ffc88d;
+}
+.backup .row {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.backup .filters {
+  margin: 0 0 12px;
+}
+.backup-status {
+  color: var(--mint);
+  margin-bottom: 10px;
+}
+.backup-status.failed {
+  color: #ffadaa;
+}
+.backup-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 8px;
+}
+.backup-stats div {
+  display: grid;
+  justify-items: center;
+  padding: 9px 4px;
+  background: #242442;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.backup-stats b {
+  font-size: 21px;
+  color: var(--mint);
+}
+.backup hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.backup-note {
+  white-space: pre-wrap;
+}
+.backup-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.backup select,
+.library select {
+  border: 1px solid #53527a;
+  background: var(--night);
+  font: inherit;
+  color: inherit;
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.backup input::file-selector-button {
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  color: var(--lav);
+  background: #302957;
+  padding: 6px 10px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  dialog:has(.backup) {
+    padding: 14px;
+  }
+  .backup .small {
+    padding: 4px 8px;
+  }
+  .backup .filters {
+    gap: 4px;
+  }
+  header #backups {
+    width: 28px;
+    padding: 0;
+  }
+  .brand:has(+ #browse) span {
+    display: none;
+  }
+}

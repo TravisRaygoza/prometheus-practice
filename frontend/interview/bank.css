@@ -1,0 +1,339 @@
+dialog:has(.bank) {
+  max-width: 95vw;
+  width: 716px;
+  max-height: 91dvh;
+  overflow: auto;
+}
+.bank {
+  --line: #53547c;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.bank .row {
+  flex-wrap: wrap;
+}
+.bank select,
+.bank textarea {
+  background: var(--night);
+  color: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  font: inherit;
+  min-width: 0;
+}
+.bank :is(select, textarea, a):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+.bank[aria-busy='true'] {
+  cursor: progress;
+}
+.bankHint,
+.bankBar,
+.bankLead,
+.bankWrite small,
+.bank details p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.bankLead,
+.bankWrite,
+.bankAbout,
+.bankActions {
+  justify-content: space-between;
+}
+.bankLead,
+.bankBar {
+  margin-bottom: 12px;
+}
+.bankLead button,
+.bankBar button,
+.bankPager button.small,
+.bank details summary,
+.bank a,
+#bankCoding {
+  color: var(--lav);
+}
+.bankDirectory > .bankHint {
+  margin-top: 13px;
+}
+.bankFilters {
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 8px;
+}
+.bankPager button:not(.small) {
+  border: 1px solid var(--border);
+  min-width: 32px;
+  padding: 3px;
+}
+.bankRows {
+  margin-top: 8px;
+  overflow: auto;
+  max-height: clamp(175px, 91dvh - 365px, 520px);
+}
+.bankRow {
+  min-height: 62px;
+  padding: 11px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  gap: 11px;
+  white-space: normal;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  border-radius: 5px;
+}
+.bankRow small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.bankRow strong {
+  font-weight: 600;
+  line-height: 1.38;
+}
+.bankRow .glyph {
+  color: var(--lav);
+}
+.bankTag {
+  color: var(--dim);
+  font-size: 12px;
+  text-align: right;
+}
+.bankTag[data-status='active'],
+.bankTag[data-status='debrief'] {
+  color: var(--lav);
+}
+.bankEmpty {
+  text-align: center;
+  margin: 24px auto;
+}
+.bankBar select {
+  padding: 5px;
+  max-width: min(100%, 245px);
+}
+.bankStatus[data-state='failed'],
+.bankNotice {
+  color: var(--red);
+}
+.bankNotice {
+  padding: 11px;
+  border: 1px solid #783849;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.bankNotice button {
+  margin: 6px 4px 0 0;
+  border: 1px solid;
+}
+.bankSteps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0 10px;
+  padding: 0;
+  font-size: 13px;
+}
+.bankSteps li {
+  border-bottom: 2px solid var(--border);
+  padding: 0 0 6px;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.bankSteps li[aria-current],
+.bankSteps li:has(svg),
+.bankTag[data-status='confident'] {
+  color: var(--mint);
+  border-color: currentColor;
+}
+.bankSteps li:has(svg) {
+  border-color: #386b70;
+}
+.bankSteps .glyph {
+  width: 15px;
+  height: 15px;
+}
+.bankSteps li[aria-current] {
+  font-weight: 650;
+}
+.bankAbout {
+  color: var(--mint);
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.bankAbout details[open] {
+  width: 100%;
+}
+.bankTitle {
+  font-size: 22px;
+  line-height: 1.28;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+  outline: none;
+}
+.bankCopy,
+.bankQuote,
+.bank details p {
+  white-space: pre-wrap;
+}
+.bankCopy {
+  font-size: 15px;
+  margin: 10px 0;
+}
+.bank details {
+  padding: 6px 0;
+}
+.bank details summary {
+  padding: 4px 10px 4px 0;
+  cursor: pointer;
+  font-weight: 550;
+}
+.bank details[open] > summary {
+  margin-bottom: 8px;
+}
+.bankQuote {
+  background: var(--night);
+  border-radius: 6px;
+  padding: 12px;
+}
+.bank details .bankQuote {
+  color: var(--white);
+}
+.bankReview h4 {
+  margin: 16px 0 2px;
+  color: var(--mint);
+  font-size: 16px;
+}
+.bankRubric {
+  padding-left: 20px;
+  margin-bottom: 8px;
+}
+.bankRubric li {
+  margin-bottom: 6px;
+}
+.bankRubric li::marker {
+  color: var(--lav);
+}
+.bankScore {
+  margin-top: 14px;
+}
+.bankScore button {
+  border-color: var(--line);
+  flex: 1;
+  font-size: 13px;
+}
+.bankScore [aria-pressed='true'] {
+  background: #153336;
+  border-color: currentColor;
+  color: var(--mint);
+}
+.bankScore [aria-pressed='true'][data-rating='practice'] {
+  background: #392a25;
+  color: var(--amber);
+}
+.bankTag[data-status='practice'] {
+  color: var(--amber);
+}
+.bankWrite {
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.bankWrite small {
+  font-weight: 400;
+}
+.bank textarea {
+  display: block;
+  padding: 12px;
+  width: 100%;
+  resize: vertical;
+  min-height: 100px;
+  max-height: 60dvh;
+  font-size: 15px;
+  margin-top: 7px;
+}
+.bankSheet {
+  min-width: 0;
+}
+@media (min-height: 570px) {
+  dialog[open]:has(.bank[data-stage]),
+  #modalBody:has(.bank[data-stage]),
+  .bank[data-stage] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .bankSheet {
+    overflow: auto;
+    min-height: 105px;
+    padding-right: 6px;
+  }
+  .bankBar {
+    margin-bottom: 4px;
+  }
+  .bank textarea {
+    max-height: 34dvh;
+  }
+}
+.bankActions {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.bankActions .primary {
+  margin-left: auto;
+}
+@media (max-width: 530px) {
+  dialog:has(.bank) {
+    padding: 14px;
+  }
+  .bankFilters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .bankFilters select:first-child {
+    grid-column: 1/-1;
+  }
+  .bank .row {
+    gap: 6px;
+  }
+  .bankRows {
+    max-height: clamp(174px, 91dvh - 435px, 450px);
+  }
+  .bankRow {
+    gap: 5px;
+    padding: 11px 4px;
+  }
+  .bankTag {
+    max-width: 70px;
+  }
+  .bankActions button {
+    width: 100%;
+    min-height: 40px;
+  }
+  .bankSteps {
+    font-size: 12px;
+  }
+  .bankSteps .glyph {
+    width: 12px;
+  }
+  .bankBar select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .bankScore button {
+    white-space: normal;
+    padding-inline: 4px;
+  }
+  .bankTitle {
+    font-size: 20px;
+  }
+}

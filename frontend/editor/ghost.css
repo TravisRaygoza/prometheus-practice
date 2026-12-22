@@ -1,0 +1,281 @@
+#coding {
+  container: coding / inline-size;
+}
+#ghost {
+  font-size: 13px;
+  gap: 5px;
+  padding-inline: 7px;
+  color: var(--lav);
+}
+#ghost[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #3d716f;
+  background: #18303c;
+}
+#ghost[aria-busy='true'] {
+  opacity: 0.65;
+}
+:is(.independent, .discussing, .protectedExam, .retry-elsewhere)
+  :is(#ghost, .ghostTools, .ghostPanel, .ghostDivider, .cm-ghost-layer) {
+  display: none !important;
+}
+.ghostTools {
+  flex: none;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--soft);
+  background: var(--panel);
+}
+.ghostTools select {
+  min-width: 0;
+  height: 30px;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font: 500 12px system-ui;
+  color: var(--white);
+  padding: 0 3px;
+  border-radius: 7px;
+}
+.ghostTools select:focus-visible,
+.ghostSteps:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+.ghostTools button {
+  color: var(--muted);
+  grid-column: 5;
+}
+.ghostTools #adaptGhost {
+  grid-column: 4;
+  padding: 4px 7px;
+  color: var(--mint);
+  font-size: 12px;
+}
+.ghostTools.aiGuide #ghostSource {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.adaptGhost {
+  display: grid;
+  gap: 10px;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.adaptGhost p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.adaptGhost p:first-child {
+  color: var(--mint);
+}
+.adaptGhost label,
+.adaptGhost strong {
+  font-weight: 650;
+}
+#ghostApproach {
+  display: block;
+  width: 100%;
+  min-height: 65px;
+  resize: vertical;
+  border-radius: 8px;
+  color: var(--white);
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font: inherit;
+}
+.guideChoices {
+  display: grid;
+  gap: 5px;
+}
+.guideChoices button.small {
+  width: 100%;
+  height: auto;
+  min-height: 33px;
+  text-align: left;
+  white-space: normal;
+  justify-content: space-between;
+  color: var(--lav);
+  background: var(--card);
+  border: 1px solid var(--soft);
+  padding: 7px 10px;
+}
+.adaptGhost .row {
+  flex-wrap: wrap;
+}
+.adaptGhost small,
+.guideDisclosure {
+  color: var(--muted);
+  font-size: 12px;
+}
+.guideChoices small {
+  text-align: right;
+}
+.guideChoices button:hover {
+  border-color: var(--mint);
+}
+.chat-message-body details.ghostDraft summary {
+  color: var(--lav);
+  cursor: pointer;
+  margin-block: 5px;
+}
+.chat-message .useGhost {
+  color: var(--mint);
+  background: var(--card);
+  margin-top: 8px;
+  margin-right: 5px;
+}
+.ghostNotice {
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--amber);
+}
+#editor.ghostSplit {
+  display: grid;
+  grid-template-columns: clamp(246px, var(--ghost-width), calc(100% - 215px)) 5px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#editor.ghostSplit > .cm-editor {
+  min-width: 0;
+  min-height: 0;
+}
+.ghostPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #12122b;
+  color: var(--white);
+}
+.ghostHeading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding-inline: 10px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+}
+.ghostHeading > span {
+  margin-right: auto;
+  color: var(--mint);
+  font-weight: 600;
+}
+.ghostHeading label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ghostHeading input {
+  margin: 0;
+  accent-color: var(--mint);
+}
+.ghostHeading button {
+  gap: 4px;
+  padding: 0 3px;
+  color: var(--lav);
+  font-size: 12px;
+}
+.ghostSteps {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  font: 1em/1.8 var(--mono);
+  tab-size: 4;
+  padding: 10px 0;
+}
+.ghostStep {
+  padding-inline: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-left: 3px solid transparent;
+}
+.ghostStep[data-state='matched'] {
+  opacity: 0.56;
+}
+.ghostStep[data-state='next'] {
+  background: #1b3445;
+  border-color: var(--mint);
+}
+.ghostStep[data-kind='hint'] {
+  font-style: italic;
+}
+.ghostDivider {
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--border);
+}
+.ghostDivider:hover,
+.ghostDivider:focus-visible {
+  background: var(--mint);
+}
+@container coding (max-width: 525px) {
+  #editor.ghostSplit {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 56%) minmax(0, 1fr);
+  }
+  .ghostDivider {
+    display: none;
+  }
+  .ghostPanel {
+    border-top: 1px solid var(--border);
+  }
+  .toolbar {
+    gap: 5px;
+    padding-inline: 12px;
+  }
+  .toolbar strong {
+    display: none;
+  }
+}
+@container coding (max-width: 390px) {
+  .toolbar {
+    gap: 3px;
+    padding-inline: 7px;
+  }
+  .toolbar > svg,
+  .toolbar #saveState svg,
+  .toolbar #reset svg {
+    display: none;
+  }
+  .toolbar #saveState {
+    font-size: 12px;
+    padding-right: 0;
+  }
+  .ghostTools {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .ghostTools select {
+    font-size: 11px;
+  }
+  .ghostTools button.small {
+    padding-inline: 3px;
+  }
+}
+@container coding (max-width: 445px) {
+  .ghostTools {
+    grid-template-columns: 1fr 1fr auto auto;
+  }
+  .ghostTools #ghostSource {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .ghostTools #adaptGhost {
+    grid-column: 3;
+  }
+  .ghostTools button {
+    grid-column: 4;
+  }
+}

@@ -1,0 +1,3886 @@
+[
+  {
+    "title": "Cold Starts at the Mail Dock",
+    "difficulty": "Easy",
+    "tags": [
+      "Queues",
+      "Simulation"
+    ],
+    "signature": "def dock_finishes(arrivals: list[int], warmup: int) -> list[int]:",
+    "description": "One loader starts cold. Parcels arrive at the listed integer ticks in queue order. A cold loader spends warmup ticks starting up before it can begin loading. Each parcel takes one tick. After finishing a parcel at tick t, the loader stays warm if another parcel is already waiting or arrives exactly at t. Otherwise it turns cold immediately. Return the completion ticks in input order.",
+    "constraints": [
+      "0 ≤ number of arrivals n ≤ 2000",
+      "Arrival ticks are nondecreasing integers from 0 to 10000.",
+      "0 ≤ warmup ≤ 20"
+    ],
+    "tests": [
+      {
+        "name": "Three parcels share one start",
+        "args": [
+          [
+            1,
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "name": "An exact handoff keeps the loader warm",
+        "args": [
+          [
+            0,
+            3,
+            6
+          ],
+          2
+        ],
+        "expected": [
+          3,
+          4,
+          9
+        ]
+      },
+      {
+        "name": "A gap triggers a new start",
+        "args": [
+          [
+            2,
+            7
+          ],
+          1
+        ],
+        "expected": [
+          4,
+          9
+        ]
+      },
+      {
+        "name": "Quiet dock",
+        "args": [
+          [],
+          4
+        ],
+        "expected": []
+      },
+      {
+        "name": "No startup delay",
+        "args": [
+          [
+            0,
+            0,
+            0,
+            5
+          ],
+          0
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          6
+        ]
+      },
+      {
+        "name": "A first arrival at tick zero still needs a warmup",
+        "args": [
+          [
+            0,
+            0,
+            5
+          ],
+          3
+        ],
+        "expected": [
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "followups": [
+      "How would you count cold starts if the loader stayed warm for three extra ticks?"
+    ],
+    "hints": [
+      "Track when the loader will next be free.",
+      "Treat the very first arrival as a special case, even at tick zero."
+    ],
+    "solutions": [
+      {
+        "title": "Advance through idle ticks",
+        "time": "O(n + T)",
+        "space": "O(1)",
+        "explanation": "Advance the clock while idle. T is the last arrival tick, or zero for an empty day. Space bounds exclude the returned list.",
+        "code": "def dock_finishes(arrivals: list[int], warmup: int) -> list[int]:\n    now = 0\n    ends = []\n    for arrival in arrivals:\n        cold = not ends\n        while now < arrival:\n            now += 1\n            cold = True\n        if cold:\n            now += warmup\n        now += 1\n        ends.append(now)\n    return ends\n"
+      },
+      {
+        "title": "Jump to the next start",
+        "time": "O(n)",
+        "space": "O(1)",
+        "explanation": "The previous finish accounts for all earlier parcels. Only an arrival strictly later than that finish creates another cold start.",
+        "code": "def dock_finishes(arrivals: list[int], warmup: int) -> list[int]:\n    finish = -1\n    ends = []\n    for arrival in arrivals:\n        if arrival > finish:\n            finish = arrival + warmup\n        finish += 1\n        ends.append(finish)\n    return ends\n"
+      }
+    ]
+  },
+  {
+    "title": "Last Word before Handoff",
+    "difficulty": "Easy",
+    "tags": [
+      "Hash tables",
+      "Sorting"
+    ],
+    "signature": "def handoff(workers: list[str], stamps: list[int], now: int, ttl: int) -> list[str]:",
+    "description": "Each report pairs workers[i] with stamps[i]. The reports are already in receipt order. Keep only the final report for each worker, and only if its age is strictly less than ttl at tick now. Return the retained worker names in the order of their retained reports, using input order for equal timestamps.",
+    "constraints": [
+      "0 ≤ len(workers) = len(stamps) = n ≤ 3000",
+      "Names consist of 1 to 16 lowercase letters.",
+      "Timestamps are nondecreasing and 0 ≤ stamps[i] ≤ now ≤ 10⁹.",
+      "0 ≤ ttl ≤ 10⁹"
+    ],
+    "tests": [
+      {
+        "name": "A repeated worker moves to the end",
+        "args": [
+          [
+            "tin",
+            "ash",
+            "tin"
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          5,
+          5
+        ],
+        "expected": [
+          "ash",
+          "tin"
+        ]
+      },
+      {
+        "name": "A report expires at the boundary",
+        "args": [
+          [
+            "elm",
+            "fir"
+          ],
+          [
+            5,
+            6
+          ],
+          8,
+          3
+        ],
+        "expected": [
+          "fir"
+        ]
+      },
+      {
+        "name": "Receipt order resolves a tie",
+        "args": [
+          [
+            "b",
+            "a",
+            "b"
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          2,
+          1
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "name": "Zero lifetime",
+        "args": [
+          [
+            "ash"
+          ],
+          [
+            3
+          ],
+          3,
+          0
+        ],
+        "expected": []
+      },
+      {
+        "name": "No reports",
+        "args": [
+          [],
+          [],
+          0,
+          2
+        ],
+        "expected": []
+      },
+      {
+        "name": "Only the last duplicate was fresh",
+        "args": [
+          [
+            "aaa",
+            "bbb",
+            "aaa",
+            "ccc"
+          ],
+          [
+            1,
+            6,
+            9,
+            11
+          ],
+          11,
+          3
+        ],
+        "expected": [
+          "aaa",
+          "ccc"
+        ]
+      }
+    ],
+    "followups": [
+      "What changes if timestamps can arrive out of order and the greatest timestamp wins?"
+    ],
+    "hints": [
+      "Think about which occurrence determines each position in the output.",
+      "Walking backward finds the last report for a worker first."
+    ],
+    "solutions": [
+      {
+        "title": "Sort the final positions",
+        "time": "O(n + u log u)",
+        "space": "O(u)",
+        "explanation": "Store the last index for each of u distinct workers. Sorting those indices restores receipt order.",
+        "code": "def handoff(workers: list[str], stamps: list[int], now: int, ttl: int) -> list[str]:\n    last = {}\n    for i, worker in enumerate(workers):\n        last[worker] = i\n    return [workers[i] for i in sorted(last.values()) if now - stamps[i] < ttl]\n"
+      },
+      {
+        "title": "Walk backward",
+        "time": "O(n)",
+        "space": "O(u)",
+        "explanation": "The first encounter in reverse order wins. Once a report is stale, all earlier reports are stale too. Reverse the retained names once.",
+        "code": "def handoff(workers: list[str], stamps: list[int], now: int, ttl: int) -> list[str]:\n    seen = set()\n    fresh = []\n    for i in range(len(workers) - 1, -1, -1):\n        if now - stamps[i] >= ttl:\n            break\n        if workers[i] not in seen:\n            seen.add(workers[i])\n            fresh.append(workers[i])\n    fresh.reverse()\n    return fresh\n"
+      }
+    ]
+  },
+  {
+    "title": "Reversible Actuator Tape",
+    "difficulty": "Easy",
+    "tags": [
+      "Stacks",
+      "Simulation"
+    ],
+    "signature": "def trim_tape(tape: list[int]) -> list[int]:",
+    "description": "An integer names an actuator by absolute value and a direction by sign. Repeatedly erase the leftmost adjacent pair that uses the same actuator in opposite directions, in either order. Erasing a pair closes the gap. Return the remaining tape in order once no pair qualifies.",
+    "constraints": [
+      "0 ≤ tape length n ≤ 2000",
+      "Each command is a nonzero integer between −1000 and 1000."
+    ],
+    "tests": [
+      {
+        "name": "Closing a gap reveals another pair",
+        "args": [
+          [
+            2,
+            -7,
+            7,
+            -2,
+            3
+          ]
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "name": "A different actuator blocks cancellation",
+        "args": [
+          [
+            1,
+            2,
+            -1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          -1
+        ]
+      },
+      {
+        "name": "Same directions stay",
+        "args": [
+          [
+            5,
+            5,
+            -5
+          ]
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "name": "Reverse first",
+        "args": [
+          [
+            -8,
+            8
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "name": "Empty tape",
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "Different signs and magnitudes do not cancel",
+        "args": [
+          [
+            -3,
+            4,
+            -4,
+            3,
+            1,
+            -2
+          ]
+        ],
+        "expected": [
+          1,
+          -2
+        ]
+      }
+    ],
+    "followups": [
+      "How would you return the original index pairs in the exact order in which they disappear?"
+    ],
+    "hints": [
+      "Consider the tape remaining after processing the first few commands.",
+      "Only the last command in that prefix can cancel with the next input."
+    ],
+    "solutions": [
+      {
+        "title": "Erase and rescan",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "Removing the first eligible pair reproduces the rule directly. Each scan and deletion can touch the whole remaining list.",
+        "code": "def trim_tape(tape: list[int]) -> list[int]:\n    remaining = tape.copy()\n    while True:\n        for i in range(1, len(remaining)):\n            if remaining[i] == -remaining[i - 1]:\n                del remaining[i - 1:i + 1]\n                break\n        else:\n            return remaining\n"
+      },
+      {
+        "title": "Maintain a reduced prefix",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "A reduced prefix has no eligible pair. Adding one command can create a pair only at its right edge, which is also the next leftmost cancellation.",
+        "code": "def trim_tape(tape: list[int]) -> list[int]:\n    kept = []\n    for command in tape:\n        if kept and kept[-1] == -command:\n            kept.pop()\n        else:\n            kept.append(command)\n    return kept\n"
+      }
+    ]
+  },
+  {
+    "title": "Envelopes for Signed Blocks",
+    "difficulty": "Easy",
+    "tags": [
+      "Binary search",
+      "Sorted arrays"
+    ],
+    "signature": "def envelope_indices(sizes: list[int], payloads: list[int], unit: int) -> list[int]:",
+    "description": "Available envelope capacities are sorted from smallest to largest. Each payload is padded up to a multiple of unit, then receives a two-byte seal. For each payload independently return the zero-based index of the first envelope that fits the total, or -1 if none fits. Zero bytes require only the seal. Envelopes can be reused.",
+    "constraints": [
+      "0 ≤ number of capacities n and number of payloads m ≤ 2000",
+      "All sizes and payloads are integers from 0 to 10⁹. Capacities are nondecreasing.",
+      "1 ≤ unit ≤ 10⁶"
+    ],
+    "tests": [
+      {
+        "name": "Padding happens before sealing",
+        "args": [
+          [
+            4,
+            6,
+            10
+          ],
+          [
+            0,
+            1,
+            5
+          ],
+          4
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "First duplicate wins",
+        "args": [
+          [
+            2,
+            6,
+            6,
+            10
+          ],
+          [
+            4,
+            8
+          ],
+          4
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "name": "Seal pushes a block over the limit",
+        "args": [
+          [
+            8
+          ],
+          [
+            8
+          ],
+          4
+        ],
+        "expected": [
+          -1
+        ]
+      },
+      {
+        "name": "No envelopes",
+        "args": [
+          [],
+          [
+            0,
+            3
+          ],
+          1
+        ],
+        "expected": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "name": "No payloads",
+        "args": [
+          [
+            2,
+            3
+          ],
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "name": "A byte beyond a block needs another unit",
+        "args": [
+          [
+            2,
+            10,
+            18
+          ],
+          [
+            7,
+            8,
+            9
+          ],
+          8
+        ],
+        "expected": [
+          1,
+          1,
+          2
+        ]
+      }
+    ],
+    "followups": [
+      "If each envelope may be used once, how would you maximize the number of payloads shipped?"
+    ],
+    "hints": [
+      "Round up using integer arithmetic.",
+      "Each required capacity divides the sorted list into a too-small prefix and a usable suffix."
+    ],
+    "solutions": [
+      {
+        "title": "Try each size",
+        "time": "O(m(n + 1))",
+        "space": "O(1)",
+        "explanation": "The first sufficient size is the required index. The extra constant covers empty capacity lists.",
+        "code": "def envelope_indices(sizes: list[int], payloads: list[int], unit: int) -> list[int]:\n    result = []\n    for size in payloads:\n        padded = size + (-size) % unit\n        for i, capacity in enumerate(sizes):\n            if capacity >= padded + 2:\n                result.append(i)\n                break\n        else:\n            result.append(-1)\n    return result\n"
+      },
+      {
+        "title": "Find the lower bound",
+        "time": "O(m log(n + 2))",
+        "space": "O(1)",
+        "explanation": "The insertion point before equal capacities is exactly the first fitting index. An insertion point at the end signals failure.",
+        "code": "def envelope_indices(sizes: list[int], payloads: list[int], unit: int) -> list[int]:\n    from bisect import bisect_left\n\n    result = []\n    for size in payloads:\n        blocks = (size + unit - 1) // unit\n        index = bisect_left(sizes, blocks * unit + 2)\n        result.append(index if index < len(sizes) else -1)\n    return result\n"
+      }
+    ]
+  },
+  {
+    "title": "Muted Minutes",
+    "difficulty": "Easy",
+    "tags": [
+      "Intervals",
+      "Sorting"
+    ],
+    "signature": "def muted_minutes(windows: list[list[int]], start: int, stop: int) -> int:",
+    "description": "The monitor is muted during each half-open window [a, b), including a and excluding b. Return the number of distinct whole minutes muted during [start, stop). Windows may overlap, repeat or lie outside the period. All endpoints are integer minutes.",
+    "constraints": [
+      "0 ≤ number of windows n ≤ 1000",
+      "0 ≤ a ≤ b ≤ 10000 for each window",
+      "0 ≤ start ≤ stop ≤ 10000"
+    ],
+    "tests": [
+      {
+        "name": "The overlap counts only once",
+        "args": [
+          [
+            [
+              3,
+              7
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          0,
+          8
+        ],
+        "expected": 6
+      },
+      {
+        "name": "Clip both ends",
+        "args": [
+          [
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              9
+            ]
+          ],
+          2,
+          7
+        ],
+        "expected": 4
+      },
+      {
+        "name": "Touching windows have no gap",
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          1,
+          5
+        ],
+        "expected": 4
+      },
+      {
+        "name": "Empty report",
+        "args": [
+          [
+            [
+              0,
+              9
+            ]
+          ],
+          4,
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Repeated and empty windows",
+        "args": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          0,
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "name": "No windows",
+        "args": [
+          [],
+          0,
+          4
+        ],
+        "expected": 0
+      }
+    ],
+    "followups": [
+      "How would you return the longest unmuted period, breaking ties by earliest start?"
+    ],
+    "hints": [
+      "Clip each window to the reporting period.",
+      "In increasing start order, remember how far the union already extends."
+    ],
+    "solutions": [
+      {
+        "title": "Mark each minute",
+        "time": "O(n + L)",
+        "space": "O(W)",
+        "explanation": "Visit L minutes across all clipped windows, including duplicates. A set stores at most W = stop − start distinct minutes.",
+        "code": "def muted_minutes(windows: list[list[int]], start: int, stop: int) -> int:\n    muted = set()\n    for a, b in windows:\n        muted.update(range(max(a, start), min(b, stop)))\n    return len(muted)\n"
+      },
+      {
+        "title": "Count uncovered tails",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "explanation": "After sorting, all overlap with earlier windows lies before the furthest covered endpoint. Count only the part beyond it and inside the report.",
+        "code": "def muted_minutes(windows: list[list[int]], start: int, stop: int) -> int:\n    frontier = start\n    total = 0\n    for a, b in sorted(windows):\n        left = max(a, frontier)\n        right = min(b, stop)\n        if left < right:\n            total += right - left\n            frontier = right\n    return total\n"
+      }
+    ]
+  },
+  {
+    "title": "Burst with the Widest Reach",
+    "difficulty": "Medium",
+    "tags": [
+      "Sliding window",
+      "Hash tables"
+    ],
+    "signature": "def burst_reach(ticks: list[int], sources: list[str], width: int) -> list[int]:",
+    "description": "For every distinct event tick t, count the distinct sources seen in the interval (t − width, t]. Include every event at t. Return [earliest_tick, distinct_count] for the largest count, choosing the earliest tick on ties. Return [-1, 0] if there are no events.",
+    "constraints": [
+      "0 ≤ len(ticks) = len(sources) = n ≤ 3000",
+      "Ticks are nondecreasing integers from 0 to 10⁹.",
+      "Each source is a lowercase word of length 1 to 16.",
+      "1 ≤ width ≤ 10⁹"
+    ],
+    "tests": [
+      {
+        "name": "Repeated sources count once",
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            "a",
+            "a",
+            "b",
+            "c"
+          ],
+          3
+        ],
+        "expected": [
+          4,
+          3
+        ]
+      },
+      {
+        "name": "The left endpoint is excluded",
+        "args": [
+          [
+            0,
+            4
+          ],
+          [
+            "a",
+            "b"
+          ],
+          4
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "All reports at one tick count",
+        "args": [
+          [
+            2,
+            2,
+            2,
+            3
+          ],
+          [
+            "x",
+            "y",
+            "z",
+            "x"
+          ],
+          1
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "name": "Earlier tie wins",
+        "args": [
+          [
+            0,
+            1,
+            5,
+            5
+          ],
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "No events",
+        "args": [
+          [],
+          [],
+          3
+        ],
+        "expected": [
+          -1,
+          0
+        ]
+      },
+      {
+        "name": "One copy expires while another remains",
+        "args": [
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            "a",
+            "a",
+            "b"
+          ],
+          3
+        ],
+        "expected": [
+          4,
+          2
+        ]
+      }
+    ],
+    "followups": [
+      "How could you report only the moments when the all-time maximum increases?"
+    ],
+    "hints": [
+      "Each new event adds one source occurrence and can expire several older occurrences.",
+      "Maintain counts for live sources and delete zero counts. Only replace the best answer on strict improvement."
+    ],
+    "solutions": [
+      {
+        "title": "Rebuild each candidate set",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "At each candidate tick, collect sources from all qualifying reports. Set membership ignores duplicate reports.",
+        "code": "def burst_reach(ticks: list[int], sources: list[str], width: int) -> list[int]:\n    best = [-1, 0]\n    for end in ticks:\n        live = {s for t, s in zip(ticks, sources) if end - width < t <= end}\n        if len(live) > best[1]:\n            best = [end, len(live)]\n    return best\n"
+      },
+      {
+        "title": "Slide the left boundary",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "Each event enters and leaves once. Reports at a common tick only add sources after expiration, so intermediate counts at that tick cannot exceed the final one.",
+        "code": "def burst_reach(ticks: list[int], sources: list[str], width: int) -> list[int]:\n    counts = {}\n    left = 0\n    best = [-1, 0]\n    for t, source in zip(ticks, sources):\n        counts[source] = counts.get(source, 0) + 1\n        while ticks[left] <= t - width:\n            old = sources[left]\n            counts[old] -= 1\n            if counts[old] == 0:\n                del counts[old]\n            left += 1\n        if len(counts) > best[1]:\n            best = [t, len(counts)]\n    return best\n"
+      }
+    ]
+  },
+  {
+    "title": "Drain Receipts",
+    "difficulty": "Medium",
+    "tags": [
+      "Queues",
+      "Simulation"
+    ],
+    "signature": "def drain_receipts(commands: list[int]) -> list[list[int]]:",
+    "description": "A positive command adds one packet of that many bytes to the back of a queue. A negative command requests its absolute value in bytes from the front. Consume as much as possible, leaving a partially consumed packet at the front. Discard unmet demand. For each negative command return one row [bytes_delivered, packets_finished], counting packets whose final byte was delivered by that request.",
+    "constraints": [
+      "0 ≤ number of commands n ≤ 3000",
+      "Each command is a nonzero integer from −1000 to 1000."
+    ],
+    "tests": [
+      {
+        "name": "One read spans two packets",
+        "args": [
+          [
+            3,
+            5,
+            -6,
+            -2
+          ]
+        ],
+        "expected": [
+          [
+            6,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Unmet demand does not carry over",
+        "args": [
+          [
+            -4,
+            2,
+            -1
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "A partial packet finishes later",
+        "args": [
+          [
+            7,
+            -2,
+            -3,
+            -3
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Empty stream",
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "Only writes",
+        "args": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "name": "Exact drain",
+        "args": [
+          [
+            2,
+            2,
+            1,
+            -5
+          ]
+        ],
+        "expected": [
+          [
+            5,
+            3
+          ]
+        ]
+      }
+    ],
+    "followups": [
+      "How would you also report the age in commands of the oldest remaining byte?"
+    ],
+    "hints": [
+      "A packet completion occurs exactly at a cumulative byte boundary.",
+      "Store the unconsumed lengths in a deque or search among the cumulative packet ends."
+    ],
+    "solutions": [
+      {
+        "title": "Search cumulative byte offsets",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "explanation": "Each packet ends at a fixed absolute byte offset. Search for the number of ends reached after a capped read and subtract the previous number.",
+        "code": "def drain_receipts(commands: list[int]) -> list[list[int]]:\n    from bisect import bisect_right\n\n    ends = []\n    written = read = finished = 0\n    out = []\n    for command in commands:\n        if command > 0:\n            written += command\n            ends.append(written)\n        else:\n            after = min(written, read - command)\n            count = bisect_right(ends, after)\n            out.append([after - read, count - finished])\n            read, finished = after, count\n    return out\n"
+      },
+      {
+        "title": "Keep remaining packet sizes",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "A deque supports partial reads at the front. Each iteration either removes one packet forever or finishes the current request.",
+        "code": "def drain_receipts(commands: list[int]) -> list[list[int]]:\n    from collections import deque\n\n    queue = deque()\n    out = []\n    for command in commands:\n        if command > 0:\n            queue.append(command)\n            continue\n        need = -command\n        done = 0\n        while need and queue:\n            amount = min(need, queue[0])\n            need -= amount\n            queue[0] -= amount\n            if queue[0] == 0:\n                queue.popleft()\n                done += 1\n        out.append([-command - need, done])\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Nested Tally Checkpoints",
+    "difficulty": "Medium",
+    "tags": [
+      "Stacks",
+      "State machines"
+    ],
+    "signature": "def tally_reads(commands: list[str]) -> list[int]:",
+    "description": "A tally starts at zero. An integer string adds that signed value. The command \"begin\" opens a checkpoint, \"keep\" closes the newest checkpoint preserving its edits, and \"undo\" closes it and restores its starting tally. Outer checkpoints can still undo kept inner edits. Each \"read\" records the current tally, even inside a checkpoint. Return all readings in order. Undo never erases a reading.",
+    "constraints": [
+      "0 ≤ number of commands n ≤ 2000",
+      "Every keep or undo closes an open checkpoint, and all checkpoints close in nesting order.",
+      "Numeric commands are decimal integers from −10000 to 10000."
+    ],
+    "tests": [
+      {
+        "name": "Outer undo includes a kept inner edit",
+        "args": [
+          [
+            "3",
+            "begin",
+            "2",
+            "begin",
+            "4",
+            "keep",
+            "read",
+            "undo",
+            "read"
+          ]
+        ],
+        "expected": [
+          9,
+          3
+        ]
+      },
+      {
+        "name": "Reads survive a rollback",
+        "args": [
+          [
+            "begin",
+            "-7",
+            "read",
+            "undo",
+            "read"
+          ]
+        ],
+        "expected": [
+          -7,
+          0
+        ]
+      },
+      {
+        "name": "Inner undo leaves the outer edit intact",
+        "args": [
+          [
+            "begin",
+            "8",
+            "begin",
+            "-3",
+            "undo",
+            "keep",
+            "read"
+          ]
+        ],
+        "expected": [
+          8
+        ]
+      },
+      {
+        "name": "An empty checkpoint",
+        "args": [
+          [
+            "begin",
+            "keep",
+            "read"
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "name": "No reads",
+        "args": [
+          [
+            "1",
+            "-1"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "name": "An undo restores a negative total",
+        "args": [
+          [
+            "-4",
+            "begin",
+            "10",
+            "undo",
+            "read"
+          ]
+        ],
+        "expected": [
+          -4
+        ]
+      }
+    ],
+    "followups": [
+      "How would you support named checkpoints that can discard all younger checkpoints in one command?"
+    ],
+    "hints": [
+      "Separate the record of past reads from the editable tally.",
+      "A checkpoint needs only the tally at the instant it opens."
+    ],
+    "solutions": [
+      {
+        "title": "Keep one delta per level",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "A read sums changes across all open levels. Keeping a checkpoint transfers its delta to its parent, while undo drops it.",
+        "code": "def tally_reads(commands: list[str]) -> list[int]:\n    deltas = [0]\n    out = []\n    for command in commands:\n        if command == \"begin\":\n            deltas.append(0)\n        elif command == \"keep\":\n            change = deltas.pop()\n            deltas[-1] += change\n        elif command == \"undo\":\n            deltas.pop()\n        elif command == \"read\":\n            out.append(sum(deltas))\n        else:\n            deltas[-1] += int(command)\n    return out\n"
+      },
+      {
+        "title": "Save the tally on entry",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "The stack stores previous totals. Closing always pops one saved total. Only undo replaces the current tally with that value.",
+        "code": "def tally_reads(commands: list[str]) -> list[int]:\n    saved = []\n    out = []\n    value = 0\n    for command in commands:\n        if command == \"begin\":\n            saved.append(value)\n        elif command == \"keep\":\n            saved.pop()\n        elif command == \"undo\":\n            value = saved.pop()\n        elif command == \"read\":\n            out.append(value)\n        else:\n            value += int(command)\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Replay in a Quiet Gap",
+    "difficulty": "Medium",
+    "tags": [
+      "Intervals",
+      "Binary search"
+    ],
+    "signature": "def replay_starts(busy: list[list[int]], requests: list[int], duration: int) -> list[int]:",
+    "description": "The replay lane is occupied in the sorted, disjoint intervals [a, b). For each requested tick r independently, return the earliest integer t ≥ r such that [t, t + duration) is entirely free. A replay may end exactly when a busy interval begins. The lane stays free after the last interval. Requests do not reserve time.",
+    "constraints": [
+      "0 ≤ number of busy intervals n and number of requests m ≤ 2000",
+      "0 ≤ a < b ≤ 10⁹, and each b is at most the next a.",
+      "0 ≤ request ticks ≤ 10⁹ and 1 ≤ duration ≤ 10⁹"
+    ],
+    "tests": [
+      {
+        "name": "A replay fits just before a reservation",
+        "args": [
+          [
+            [
+              5,
+              9
+            ]
+          ],
+          [
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          2,
+          9
+        ]
+      },
+      {
+        "name": "Skip a chain of short gaps",
+        "args": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          [
+            0,
+            3,
+            6
+          ],
+          2
+        ],
+        "expected": [
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "Requests may share a slot",
+        "args": [
+          [
+            [
+              0,
+              4
+            ],
+            [
+              10,
+              12
+            ]
+          ],
+          [
+            4,
+            5,
+            4
+          ],
+          4
+        ],
+        "expected": [
+          4,
+          5,
+          4
+        ]
+      },
+      {
+        "name": "Idle lane",
+        "args": [
+          [],
+          [
+            0,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "No requests",
+        "args": [
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [],
+          1
+        ],
+        "expected": []
+      },
+      {
+        "name": "Touching reservations",
+        "args": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          [
+            2,
+            1,
+            6
+          ],
+          1
+        ],
+        "expected": [
+          6,
+          6,
+          6
+        ]
+      }
+    ],
+    "followups": [
+      "How would you handle requests with different durations without rebuilding all usable gaps each time?"
+    ],
+    "hints": [
+      "A finite gap [a, b) permits starts from a through b − duration inclusive.",
+      "Find the first usable gap whose latest start is at least the request. Append the infinite final gap separately."
+    ],
+    "solutions": [
+      {
+        "title": "Jump past collisions",
+        "time": "O(m(n + 1))",
+        "space": "O(1)",
+        "explanation": "For each request, a collision rules out every start before the end of that reservation. Stop as soon as the replay fits.",
+        "code": "def replay_starts(busy: list[list[int]], requests: list[int], duration: int) -> list[int]:\n    result = []\n    for t in requests:\n        for a, b in busy:\n            if t + duration <= a:\n                break\n            t = max(t, b)\n        result.append(t)\n    return result\n"
+      },
+      {
+        "title": "Index the usable gaps",
+        "time": "O(n + m log(n + 2))",
+        "space": "O(n)",
+        "explanation": "Store feasible start ranges ordered by their right endpoints. Binary search rules out every gap too early to use. The remaining tail starts at the last reservation end.",
+        "code": "def replay_starts(busy: list[list[int]], requests: list[int], duration: int) -> list[int]:\n    from bisect import bisect_left\n\n    starts = []\n    latest = []\n    tail = 0\n    for a, b in busy:\n        if tail + duration <= a:\n            starts.append(tail)\n            latest.append(a - duration)\n        tail = b\n    starts.append(tail)\n    return [max(r, starts[bisect_left(latest, r)]) for r in requests]\n"
+      }
+    ]
+  },
+  {
+    "title": "Dispatch with Wash Cycles",
+    "difficulty": "Medium",
+    "tags": [
+      "Heaps",
+      "Scheduling"
+    ],
+    "signature": "def dispatch(arrivals: list[int], lengths: list[int], wash: list[int]) -> list[list[int]]:",
+    "description": "Machines have zero-based indices and start ready at tick zero. Jobs wait in arrival order, with ties in input order. Assign the next job at the earliest possible tick at or after its arrival, choosing the smallest index among all machines ready then. A job starting at t on machine j makes it unavailable until t + lengths[i] + wash[j], inclusive of the start and exclusive of the end. Return [machine_index, start_tick] for every job in input order.",
+    "constraints": [
+      "0 ≤ len(arrivals) = len(lengths) = n ≤ 3000",
+      "1 ≤ number of machines k ≤ 1000",
+      "Arrival ticks are nondecreasing integers in [0, 10⁹].",
+      "1 ≤ lengths[i] ≤ 10⁶ and 0 ≤ wash[j] ≤ 10⁶"
+    ],
+    "tests": [
+      {
+        "name": "A wash delays reuse",
+        "args": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "name": "Both idle means the lower index wins",
+        "args": [
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            6,
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            10
+          ]
+        ]
+      },
+      {
+        "name": "Same release tick breaks by index",
+        "args": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "name": "One machine queues all jobs",
+        "args": [
+          [
+            2,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      {
+        "name": "No jobs",
+        "args": [
+          [],
+          [],
+          [
+            0
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "name": "A late job waits behind the earlier ones",
+        "args": [
+          [
+            1,
+            1,
+            1,
+            2
+          ],
+          [
+            5,
+            6,
+            2,
+            8
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            8
+          ]
+        ]
+      }
+    ],
+    "followups": [
+      "How would the algorithm change if a job may only use one of several machine types?"
+    ],
+    "hints": [
+      "At each dispatch, compare the next arrival with machine availability.",
+      "Use separate priority queues for ready indices and future release times. Release every machine due at the selected tick."
+    ],
+    "solutions": [
+      {
+        "title": "Compare all machines",
+        "time": "O(nk)",
+        "space": "O(k)",
+        "explanation": "For each machine compute its earliest start. Lexicographic comparison chooses the best time and then the lowest machine index.",
+        "code": "def dispatch(arrivals: list[int], lengths: list[int], wash: list[int]) -> list[list[int]]:\n    ready = [0] * len(wash)\n    out = []\n    for arrival, length in zip(arrivals, lengths):\n        t, j = min((max(arrival, r), i) for i, r in enumerate(ready))\n        ready[j] = t + length + wash[j]\n        out.append([j, t])\n    return out\n"
+      },
+      {
+        "title": "Separate idle and busy machines",
+        "time": "O(k + n log(k + 1))",
+        "space": "O(k)",
+        "explanation": "The busy heap tells when to advance if no idle machine remains. The idle heap chooses among all eligible machines. Each job schedules one release.",
+        "code": "def dispatch(arrivals: list[int], lengths: list[int], wash: list[int]) -> list[list[int]]:\n    from heapq import heappop, heappush\n\n    idle = list(range(len(wash)))\n    busy = []\n    out = []\n    t = 0\n    for arrival, length in zip(arrivals, lengths):\n        t = max(t, arrival)\n        if not idle:\n            t = max(t, busy[0][0])\n        while busy and busy[0][0] <= t:\n            _, j = heappop(busy)\n            heappush(idle, j)\n        j = heappop(idle)\n        out.append([j, t])\n        heappush(busy, (t + length + wash[j], j))\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Journal Pages with Run Headers",
+    "difficulty": "Medium",
+    "tags": [
+      "Binary search",
+      "Greedy",
+      "Dynamic programming"
+    ],
+    "signature": "def page_capacity(kinds: list[str], sizes: list[int], pages: int) -> int:",
+    "description": "Write the records in order onto at most pages nonempty pages of a common integer capacity. A record cannot be split. Each record costs its size in bytes plus a three-byte header if it starts a page or its kind differs from the preceding record on that page. Return the smallest capacity that fits the journal, or zero for an empty journal.",
+    "constraints": [
+      "0 ≤ len(kinds) = len(sizes) = n ≤ 200",
+      "Each kind is one lowercase letter. Each size is an integer in [1, 10⁶].",
+      "1 ≤ pages ≤ 30"
+    ],
+    "tests": [
+      {
+        "name": "Two adjacent records of one kind share a header",
+        "args": [
+          [
+            "a",
+            "a",
+            "b"
+          ],
+          [
+            2,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "name": "An interrupted kind pays again",
+        "args": [
+          [
+            "a",
+            "b",
+            "a"
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 12
+      },
+      {
+        "name": "A page break repeats the header",
+        "args": [
+          [
+            "x",
+            "x",
+            "x"
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "name": "Spare pages are allowed",
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            1,
+            6
+          ],
+          8
+        ],
+        "expected": 9
+      },
+      {
+        "name": "Empty journal",
+        "args": [
+          [],
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Different best split",
+        "args": [
+          [
+            "a",
+            "b",
+            "b",
+            "b"
+          ],
+          [
+            5,
+            2,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": 8
+      }
+    ],
+    "followups": [
+      "How could you return the exact page breaks for one optimal layout?"
+    ],
+    "hints": [
+      "For a fixed capacity, test whether taking the longest possible prefix on every page works.",
+      "Removing a prefix never increases the cost of what remains. Use that property to justify greedy packing inside a binary search."
+    ],
+    "solutions": [
+      {
+        "title": "Optimize over the final break",
+        "time": "O(p n²)",
+        "space": "O(n)",
+        "explanation": "Let p be the page limit. A transition chooses the start of the final page. Growing that page backward adds one header exactly when the new leftmost kind differs. Choose the smaller maximum capacity between using fewer pages and adding this page.",
+        "code": "def page_capacity(kinds: list[str], sizes: list[int], pages: int) -> int:\n    n = len(sizes)\n    best = [0] + [float(\"inf\")] * n\n    for _ in range(min(pages, n)):\n        current = best.copy()\n        for end in range(1, n + 1):\n            used = 0\n            for i in range(end - 1, -1, -1):\n                used += sizes[i]\n                if i == end - 1 or kinds[i] != kinds[i + 1]:\n                    used += 3\n                current[end] = min(current[end], max(best[i], used))\n        best = current\n    return best[n]\n"
+      },
+      {
+        "title": "Search the feasible capacity",
+        "time": "O(n log(S + 2))",
+        "space": "O(1)",
+        "explanation": "S is the total cost with a header on every record. Extending a page as far as possible can only remove a prefix from later pages, which cannot increase their cost. The resulting page count never increases with capacity.",
+        "code": "def page_capacity(kinds: list[str], sizes: list[int], pages: int) -> int:\n    if not sizes:\n        return 0\n\n    def fits(capacity):\n        count = 1\n        used = 0\n        previous = None\n        for kind, size in zip(kinds, sizes):\n            cost = size + (3 if kind != previous else 0)\n            if used + cost > capacity:\n                count += 1\n                used = size + 3\n            else:\n                used += cost\n            previous = kind\n        return count <= pages\n\n    lo = max(sizes) + 3\n    hi = sum(sizes) + 3 * len(sizes)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if fits(mid):\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n"
+      }
+    ]
+  },
+  {
+    "title": "Two Thresholds on a Fan",
+    "difficulty": "Easy",
+    "tags": [
+      "State machines",
+      "Arrays"
+    ],
+    "signature": "def fan_switches(readings: list[int], low: int, high: int) -> list[int]:",
+    "description": "A cooling fan starts off. At each reading, turn it on if it is off and the value is at least high. Turn it off if it is on and the value is at most low. Values strictly between the thresholds preserve its state. Return the zero-based indices at which the fan changes state.",
+    "constraints": [
+      "0 ≤ number of readings n ≤ 3000",
+      "All readings and thresholds are integers between −10000 and 10000.",
+      "low < high"
+    ],
+    "tests": [
+      {
+        "name": "A middle reading keeps the fan on",
+        "args": [
+          [
+            8,
+            6,
+            5,
+            4,
+            9
+          ],
+          4,
+          8
+        ],
+        "expected": [
+          0,
+          3,
+          4
+        ]
+      },
+      {
+        "name": "Repeated highs cause one change",
+        "args": [
+          [
+            7,
+            8,
+            10,
+            7
+          ],
+          2,
+          7
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "name": "Start off and ignore low readings",
+        "args": [
+          [
+            0,
+            3,
+            2,
+            5
+          ],
+          2,
+          5
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "name": "No readings",
+        "args": [
+          [],
+          0,
+          1
+        ],
+        "expected": []
+      },
+      {
+        "name": "Both thresholds are inclusive",
+        "args": [
+          [
+            0,
+            -1,
+            0,
+            -1
+          ],
+          -1,
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "The readings stay inside the dead band",
+        "args": [
+          [
+            12,
+            14,
+            11
+          ],
+          10,
+          15
+        ],
+        "expected": []
+      }
+    ],
+    "followups": [
+      "How would you require two qualifying readings in a row before each transition?"
+    ],
+    "hints": [
+      "Only values at or beyond a threshold can force a state.",
+      "Remember the current state or keep track of the next threshold you need to cross."
+    ],
+    "solutions": [
+      {
+        "title": "Filter and compress forced states",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "Each extreme value forces a known state. Remove middle readings and retain the first index of each changed run, with off as the initial state.",
+        "code": "def fan_switches(readings: list[int], low: int, high: int) -> list[int]:\n    forced = [(i, value >= high) for i, value in enumerate(readings)\n              if value <= low or value >= high]\n    return [i for j, (i, on) in enumerate(forced)\n            if on != (forced[j - 1][1] if j else False)]\n"
+      },
+      {
+        "title": "Update a single flag",
+        "time": "O(n)",
+        "space": "O(1)",
+        "explanation": "Only the threshold opposite the current state can trigger a switch. Record the index and flip the flag together.",
+        "code": "def fan_switches(readings: list[int], low: int, high: int) -> list[int]:\n    on = False\n    out = []\n    for i, value in enumerate(readings):\n        if (on and value <= low) or (not on and value >= high):\n            on = not on\n            out.append(i)\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Replica Readings by Priority",
+    "difficulty": "Medium",
+    "tags": [
+      "Heaps",
+      "Sorting",
+      "Merge"
+    ],
+    "signature": "def merge_readings(feeds: list[list[list[int]]]) -> list[list[int]]:",
+    "description": "Each feed contains [tick, value] readings sorted by strictly increasing tick. Feed zero has highest priority, followed by feed one and so on. Return one [tick, value] row per distinct tick in increasing tick order. If several feeds report at the same tick, take the value from the lowest feed index even when another feed reports a larger value.",
+    "constraints": [
+      "0 ≤ number of feeds k ≤ 200",
+      "0 ≤ total number of readings n ≤ 10000",
+      "Ticks are integers in [0, 10⁹]. Values are integers in [−10⁶, 10⁶]."
+    ],
+    "tests": [
+      {
+        "name": "Priority overrides magnitude",
+        "args": [
+          [
+            [
+              [
+                1,
+                8
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                7
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "name": "Skip empty feeds",
+        "args": [
+          [
+            [],
+            [
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                6
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            6
+          ]
+        ]
+      },
+      {
+        "name": "A priority value of zero wins despite disagreement",
+        "args": [
+          [
+            [
+              [
+                4,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                2
+              ]
+            ],
+            [
+              [
+                4,
+                -1
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "No feeds",
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "All empty",
+        "args": [
+          [
+            [],
+            []
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "name": "Interleaving ticks",
+        "args": [
+          [
+            [
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              [
+                7,
+                3
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            4
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            2
+          ]
+        ]
+      }
+    ],
+    "followups": [
+      "How would you adapt the merge to input iterators that cannot be rewound?"
+    ],
+    "hints": [
+      "Resolve ties using the feed index before considering the reading value.",
+      "In a heap, keep one unread row per nonempty feed and skip ticks already emitted."
+    ],
+    "solutions": [
+      {
+        "title": "Choose winners before sorting",
+        "time": "O(k + n + u log(u + 1))",
+        "space": "O(u)",
+        "explanation": "Visit feeds in priority order so the first value recorded for each of u distinct ticks wins. Sort just those ticks.",
+        "code": "def merge_readings(feeds: list[list[list[int]]]) -> list[list[int]]:\n    winner = {}\n    for feed in feeds:\n        for tick, value in feed:\n            winner.setdefault(tick, value)\n    return [[tick, winner[tick]] for tick in sorted(winner)]\n"
+      },
+      {
+        "title": "Merge the feed heads",
+        "time": "O(k + n log(k + 1))",
+        "space": "O(k)",
+        "explanation": "The smallest current tick is the next one globally. Ties favor the smallest feed index, so only the first popped row at each tick belongs in the answer.",
+        "code": "def merge_readings(feeds: list[list[list[int]]]) -> list[list[int]]:\n    from heapq import heapify, heappop, heappush\n\n    heap = [(f[0][0], j, 0) for j, f in enumerate(feeds) if f]\n    heapify(heap)\n    out = []\n    while heap:\n        tick, j, i = heappop(heap)\n        if not out or out[-1][0] != tick:\n            out.append([tick, feeds[j][i][1]])\n        i += 1\n        if i < len(feeds[j]):\n            heappush(heap, (feeds[j][i][0], j, i))\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Bench Time by Instrument",
+    "difficulty": "Medium",
+    "tags": [
+      "Stacks",
+      "Time accounting"
+    ],
+    "signature": "def bench_time(count: int, events: list[list[int]]) -> list[int]:",
+    "description": "A shared bench supports instruments numbered 1 through count. An event [t, j] with j positive starts a session for j, pausing any current session. An event [t, -j] ends the most recently started open session, which belongs to j, immediately resuming its parent if present. Events at the same tick run in input order. Charge each interval [t, next_tick) only to the active session. Return total charged time for each instrument in numeric order. An instrument may be nested inside itself.",
+    "constraints": [
+      "1 ≤ count ≤ 1000",
+      "0 ≤ number of events n ≤ 3000",
+      "Ticks are nondecreasing integers in [0, 10⁹].",
+      "All session starts and ends are properly nested and paired."
+    ],
+    "tests": [
+      {
+        "name": "A child pauses its parent",
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              5,
+              -2
+            ],
+            [
+              7,
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          3
+        ]
+      },
+      {
+        "name": "Same instrument may nest",
+        "args": [
+          2,
+          [
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              8,
+              -2
+            ],
+            [
+              9,
+              -2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          6
+        ]
+      },
+      {
+        "name": "Zero time at a shared tick",
+        "args": [
+          2,
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              -2
+            ],
+            [
+              4,
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "name": "Idle time stays uncharged",
+        "args": [
+          1,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              -1
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              9,
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "name": "Unused bench",
+        "args": [
+          3,
+          []
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "A parent resumes twice",
+        "args": [
+          3,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              -3
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              9,
+              -1
+            ],
+            [
+              11,
+              -2
+            ]
+          ]
+        ],
+        "expected": [
+          5,
+          5,
+          1
+        ]
+      }
+    ],
+    "followups": [
+      "How would you report the longest uninterrupted run for each instrument, including a rule for nested use of the same instrument?"
+    ],
+    "hints": [
+      "Between consecutive events only the top session accrues time.",
+      "Alternatively, give a session its full lifetime when it ends and deduct that lifetime from its direct parent."
+    ],
+    "solutions": [
+      {
+        "title": "Subtract direct child lifetimes",
+        "time": "O(n + count)",
+        "space": "O(d)",
+        "explanation": "At each end, charge the full session span and remove that span from its parent. Each child span already includes deeper descendants. The maximum nesting depth is d.",
+        "code": "def bench_time(count: int, events: list[list[int]]) -> list[int]:\n    totals = [0] * count\n    stack = []\n    for tick, event in events:\n        if event > 0:\n            stack.append((tick, event - 1))\n        else:\n            start, index = stack.pop()\n            span = tick - start\n            totals[index] += span\n            if stack:\n                totals[stack[-1][1]] -= span\n    return totals\n"
+      },
+      {
+        "title": "Charge event gaps",
+        "time": "O(n + count)",
+        "space": "O(d)",
+        "explanation": "Settle elapsed time before applying each event. A stack identifies the active instrument even through nested pauses and resumes.",
+        "code": "def bench_time(count: int, events: list[list[int]]) -> list[int]:\n    totals = [0] * count\n    stack = []\n    previous = 0\n    for tick, event in events:\n        if stack:\n            totals[stack[-1]] += tick - previous\n        if event > 0:\n            stack.append(event - 1)\n        else:\n            stack.pop()\n        previous = tick\n    return totals\n"
+      }
+    ]
+  },
+  {
+    "title": "Lease Census after Edits",
+    "difficulty": "Medium",
+    "tags": [
+      "Heaps",
+      "Hash tables",
+      "Time accounting"
+    ],
+    "signature": "def lease_census(edits: list[list[int]]) -> list[int]:",
+    "description": "Each edit [t, key, life] replaces the lease for key with one live during [t, t + life). A zero life revokes the lease immediately, including one that was just created. A replacement may shorten a lease. Starting with no leases, return the number of live keys immediately after each edit. Apply edits at the same tick in input order and expire all leases ending at t before the edit at t.",
+    "constraints": [
+      "0 ≤ number of edits n ≤ 3000",
+      "Ticks are nondecreasing integers in [0, 10⁹].",
+      "0 ≤ key ≤ 10⁶ and 0 ≤ life ≤ 10⁶"
+    ],
+    "tests": [
+      {
+        "name": "An old expiration cannot cancel a renewal",
+        "args": [
+          [
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              1,
+              1,
+              7
+            ],
+            [
+              3,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "A shorter lease wins",
+        "args": [
+          [
+            [
+              2,
+              4,
+              8
+            ],
+            [
+              3,
+              4,
+              1
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "Revoke and reopen at one tick",
+        "args": [
+          [
+            [
+              5,
+              1,
+              2
+            ],
+            [
+              5,
+              1,
+              0
+            ],
+            [
+              5,
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Missing key revocation",
+        "args": [
+          [
+            [
+              0,
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "name": "No edits",
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "Shared end tick",
+        "args": [
+          [
+            [
+              0,
+              1,
+              4
+            ],
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              4,
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1
+        ]
+      }
+    ],
+    "followups": [
+      "How could you keep memory bounded if one key is renewed millions of times before its old leases expire?"
+    ],
+    "hints": [
+      "A key is live only if its latest expiration exceeds the current tick.",
+      "A heap can retain obsolete entries. Compare each popped expiration with the current expiration for that key."
+    ],
+    "solutions": [
+      {
+        "title": "Scan the latest expiration map",
+        "time": "O(n²)",
+        "space": "O(u)",
+        "explanation": "Store one expiration per distinct key and recompute the live count after every edit. There are u distinct keys.",
+        "code": "def lease_census(edits: list[list[int]]) -> list[int]:\n    ends = {}\n    counts = []\n    for t, key, life in edits:\n        ends[key] = t + life\n        counts.append(sum(end > t for end in ends.values()))\n    return counts\n"
+      },
+      {
+        "title": "Discard stale heap entries",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "explanation": "Keep only live keys in the map. Every scheduled expiration leaves the heap at most once and can remove a key only if it still matches.",
+        "code": "def lease_census(edits: list[list[int]]) -> list[int]:\n    from heapq import heappop, heappush\n\n    ends = {}\n    expiry = []\n    counts = []\n    for t, key, life in edits:\n        while expiry and expiry[0][0] <= t:\n            end, old = heappop(expiry)\n            if ends.get(old) == end:\n                del ends[old]\n        if life:\n            ends[key] = t + life\n            heappush(expiry, (t + life, key))\n        else:\n            ends.pop(key, None)\n        counts.append(len(ends))\n    return counts\n"
+      }
+    ]
+  },
+  {
+    "title": "Calibration between Bookings",
+    "difficulty": "Hard",
+    "tags": [
+      "Dynamic programming",
+      "Intervals",
+      "Binary search"
+    ],
+    "signature": "def booking_credit(bookings: list[list[int]], switch: int) -> int:",
+    "description": "Each lab booking is [start, end, mode, credit] and occupies [start, end). Choose a sequence of nonoverlapping bookings on one bench to maximize total credit. Consecutive selected bookings in different modes require at least switch idle ticks between them. In the same mode, an exact handoff is allowed. There is no setup before the first or after the last. Bookings arrive unsorted. Return the maximum total credit, with zero for an empty selection.",
+    "constraints": [
+      "0 ≤ number of bookings n ≤ 2000",
+      "0 ≤ start < end ≤ 10⁹ and 0 ≤ switch ≤ 10⁶",
+      "Mode is an integer in [0, 1000]. Credit is an integer in [1, 10⁶]."
+    ],
+    "tests": [
+      {
+        "name": "Same mode permits an exact handoff",
+        "args": [
+          [
+            [
+              3,
+              5,
+              1,
+              3
+            ],
+            [
+              0,
+              3,
+              1,
+              5
+            ],
+            [
+              3,
+              6,
+              2,
+              7
+            ]
+          ],
+          2
+        ],
+        "expected": 8
+      },
+      {
+        "name": "Exactly enough calibration time",
+        "args": [
+          [
+            [
+              0,
+              2,
+              4,
+              5
+            ],
+            [
+              4,
+              6,
+              8,
+              7
+            ]
+          ],
+          2
+        ],
+        "expected": 12
+      },
+      {
+        "name": "Skipping a tempting middle booking",
+        "args": [
+          [
+            [
+              0,
+              3,
+              1,
+              5
+            ],
+            [
+              2,
+              7,
+              2,
+              10
+            ],
+            [
+              3,
+              8,
+              1,
+              6
+            ]
+          ],
+          3
+        ],
+        "expected": 11
+      },
+      {
+        "name": "Zero delay across modes",
+        "args": [
+          [
+            [
+              5,
+              8,
+              1,
+              4
+            ],
+            [
+              1,
+              5,
+              2,
+              5
+            ]
+          ],
+          0
+        ],
+        "expected": 9
+      },
+      {
+        "name": "Empty schedule",
+        "args": [
+          [],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Skipping a late booking leaves time to switch modes",
+        "args": [
+          [
+            [
+              0,
+              2,
+              0,
+              4
+            ],
+            [
+              2,
+              3,
+              0,
+              8
+            ],
+            [
+              4,
+              5,
+              1,
+              10
+            ]
+          ],
+          2
+        ],
+        "expected": 14
+      }
+    ],
+    "followups": [
+      "How would you reconstruct a maximizing sequence of original booking indices?"
+    ],
+    "hints": [
+      "Sort by end time and consider the last booking in a valid schedule.",
+      "Maintain prefix maxima for all bookings and for each individual mode. One cutoff allows every mode, the other allows just the current mode."
+    ],
+    "solutions": [
+      {
+        "title": "Compare compatible predecessors",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "Each state ends at one booking. Extend the best earlier state whose end and mode satisfy the required delay. Positive durations ensure every compatible predecessor occurs earlier in end order.",
+        "code": "def booking_credit(bookings: list[list[int]], switch: int) -> int:\n    ordered = sorted(bookings, key=lambda b: b[1])\n    best = []\n    for i, (start, end, mode, credit) in enumerate(ordered):\n        prior = 0\n        for j in range(i):\n            _, finish, other, _ = ordered[j]\n            delay = switch if mode != other else 0\n            if finish + delay <= start:\n                prior = max(prior, best[j])\n        best.append(prior + credit)\n    return max(best, default=0)\n"
+      },
+      {
+        "title": "Search two prefix histories",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "explanation": "An earlier end at or before start − switch always works. A later end up to start works only in the same mode. Store cumulative maxima in both histories so two upper bounds find the best predecessor.",
+        "code": "def booking_credit(bookings: list[list[int]], switch: int) -> int:\n    from bisect import bisect_right\n\n    def lookup(history, cutoff):\n        ends, scores = history\n        return scores[bisect_right(ends, cutoff)]\n\n    overall = ([], [0])\n    modes = {}\n    for start, end, mode, credit in sorted(bookings, key=lambda b: b[1]):\n        same = modes.setdefault(mode, ([], [0]))\n        prior = max(lookup(overall, start - switch), lookup(same, start))\n        value = prior + credit\n        for ends, scores in (overall, same):\n            ends.append(end)\n            scores.append(max(value, scores[-1]))\n    return overall[1][-1]\n"
+      }
+    ]
+  },
+  {
+    "title": "One Crate for a Contiguous Run",
+    "difficulty": "Hard",
+    "tags": [
+      "Sliding window",
+      "Monotonic queues"
+    ],
+    "signature": "def crate_run(weights: list[int], depths: list[int], limit: int) -> list[int]:",
+    "description": "Consecutive tiles can ship in one crate. A nonempty run costs the sum of its weights plus two units of bracing per unit of difference between its greatest and least depths. Find the longest contiguous run costing at most limit. Return [zero_based_start, length], preferring the earliest start among ties. Return [-1, 0] if no nonempty run fits.",
+    "constraints": [
+      "0 ≤ len(weights) = len(depths) = n ≤ 2500",
+      "Weights are integers in [1, 10⁶]. Depths are integers in [0, 10⁶].",
+      "0 ≤ limit ≤ 10¹²"
+    ],
+    "tests": [
+      {
+        "name": "Bracing makes a heavy jump expensive",
+        "args": [
+          [
+            2,
+            1,
+            2,
+            1
+          ],
+          [
+            5,
+            6,
+            10,
+            10
+          ],
+          6
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "name": "The longest run starts later",
+        "args": [
+          [
+            6,
+            2,
+            2,
+            2
+          ],
+          [
+            9,
+            5,
+            5,
+            6
+          ],
+          8
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "name": "An exact fit counts",
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          7
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "name": "Nothing fits",
+        "args": [
+          [
+            8,
+            9
+          ],
+          [
+            1,
+            1
+          ],
+          7
+        ],
+        "expected": [
+          -1,
+          0
+        ]
+      },
+      {
+        "name": "Empty shipment",
+        "args": [
+          [],
+          [],
+          8
+        ],
+        "expected": [
+          -1,
+          0
+        ]
+      },
+      {
+        "name": "A repeated extreme outlasts its first copy",
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            5,
+            5,
+            5
+          ],
+          4
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      }
+    ],
+    "followups": [
+      "What would break if some tile weights were negative rebates?"
+    ],
+    "hints": [
+      "Removing the leftmost tile can only reduce the cost. Each right endpoint therefore needs only its earliest feasible left endpoint.",
+      "Keep two deques of indices, one ordered by increasing depth and one by decreasing depth. Drop dominated indices from the back."
+    ],
+    "solutions": [
+      {
+        "title": "Grow from every left edge",
+        "time": "O(n²)",
+        "space": "O(1)",
+        "explanation": "Update the sum and both extremes while extending a run. A cost violation persists under further extension because all weights are positive.",
+        "code": "def crate_run(weights: list[int], depths: list[int], limit: int) -> list[int]:\n    best = [-1, 0]\n    for left in range(len(weights)):\n        total = 0\n        low = high = depths[left]\n        for right in range(left, len(weights)):\n            total += weights[right]\n            low = min(low, depths[right])\n            high = max(high, depths[right])\n            if total + 2 * (high - low) > limit:\n                break\n            size = right - left + 1\n            if size > best[1]:\n                best = [left, size]\n    return best\n"
+      },
+      {
+        "title": "Keep both extremes in deques",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "Each deque retains only indices that can still become the relevant extreme. After shrinking past every invalid start, the current run is longest for its right endpoint. Each index enters and leaves each deque at most once.",
+        "code": "def crate_run(weights: list[int], depths: list[int], limit: int) -> list[int]:\n    from collections import deque\n\n    low = deque()\n    high = deque()\n    left = total = 0\n    best = [-1, 0]\n    for right, depth in enumerate(depths):\n        total += weights[right]\n        while low and depths[low[-1]] >= depth:\n            low.pop()\n        while high and depths[high[-1]] <= depth:\n            high.pop()\n        low.append(right)\n        high.append(right)\n        while low and total + 2 * (depths[high[0]] - depths[low[0]]) > limit:\n            if low[0] == left:\n                low.popleft()\n            if high[0] == left:\n                high.popleft()\n            total -= weights[left]\n            left += 1\n        size = right - left + 1\n        if size > best[1]:\n            best = [left, size]\n    return best\n"
+      }
+    ]
+  },
+  {
+    "title": "First Full Sample Tray",
+    "difficulty": "Medium",
+    "tags": [
+      "Binary search",
+      "Heaps",
+      "Scheduling"
+    ],
+    "signature": "def tray_tick(emitters: list[list[int]], target: int) -> int:",
+    "description": "Each emitter is [first, period, batch]. It deposits batch samples at tick first and again every period ticks forever. Samples accumulate without loss. Return the earliest nonnegative integer tick with at least target samples, counting all deposits at that tick. Return zero for target zero, or -1 if a positive target is unreachable.",
+    "constraints": [
+      "0 ≤ number of emitters n ≤ 500",
+      "Each first tick is an integer in [0, 10⁹]. Period and batch size are integers in [1, 10⁶].",
+      "0 ≤ target ≤ 100000"
+    ],
+    "tests": [
+      {
+        "name": "Deposits at a common tick combine",
+        "args": [
+          [
+            [
+              2,
+              4,
+              3
+            ],
+            [
+              2,
+              7,
+              2
+            ]
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "name": "Repeated batches overshoot the goal",
+        "args": [
+          [
+            [
+              1,
+              3,
+              4
+            ]
+          ],
+          9
+        ],
+        "expected": 7
+      },
+      {
+        "name": "A late fast emitter catches up",
+        "args": [
+          [
+            [
+              0,
+              20,
+              1
+            ],
+            [
+              5,
+              2,
+              3
+            ]
+          ],
+          8
+        ],
+        "expected": 9
+      },
+      {
+        "name": "Zero target",
+        "args": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "name": "No emitter",
+        "args": [
+          [],
+          8
+        ],
+        "expected": -1
+      },
+      {
+        "name": "Deposit at launch",
+        "args": [
+          [
+            [
+              0,
+              1,
+              3
+            ]
+          ],
+          1
+        ],
+        "expected": 0
+      }
+    ],
+    "followups": [
+      "How would you handle emitters that turn off permanently at a specified tick?"
+    ],
+    "hints": [
+      "By a candidate tick, the number of deposits from each emitter is an arithmetic count.",
+      "The total never decreases. Find a feasible upper bound by asking when a single emitter would reach the target."
+    ],
+    "solutions": [
+      {
+        "title": "Simulate deposit events",
+        "time": "O(n + target log(n + 1))",
+        "space": "O(n)",
+        "explanation": "Store one next event per emitter. Deposit sizes are positive, so at most target events are required. The answer tick is unchanged by the order of simultaneous deposits.",
+        "code": "def tray_tick(emitters: list[list[int]], target: int) -> int:\n    from heapq import heapify, heappop, heappush\n\n    if target == 0:\n        return 0\n    queue = [tuple(row) for row in emitters]\n    heapify(queue)\n    while queue:\n        tick, period, batch = heappop(queue)\n        target -= batch\n        if target <= 0:\n            return tick\n        heappush(queue, (tick + period, period, batch))\n    return -1\n"
+      },
+      {
+        "title": "Search cumulative production",
+        "time": "O(n log(U + 2))",
+        "space": "O(1)",
+        "explanation": "U is the earliest tick when any single emitter would suffice. Count each initial deposit plus complete periods since that tick. Binary search for the first successful count.",
+        "code": "def tray_tick(emitters: list[list[int]], target: int) -> int:\n    if target == 0:\n        return 0\n    if not emitters:\n        return -1\n    lo = 0\n    hi = min(first + ((target - 1) // batch) * period\n             for first, period, batch in emitters)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        total = 0\n        for first, period, batch in emitters:\n            if first <= mid:\n                total += (1 + (mid - first) // period) * batch\n        if total >= target:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n"
+      }
+    ]
+  },
+  {
+    "title": "A Cheaper Retry before Expiry",
+    "difficulty": "Medium",
+    "tags": [
+      "Monotonic stacks",
+      "Arrays"
+    ],
+    "signature": "def retry_delays(costs: list[int], lifetimes: list[int]) -> list[int]:",
+    "description": "A retry token issued at tick i can be used at ticks i + 1 through i + lifetimes[i], inclusive, while prices are known. For each token return the delay in ticks until the first usable tick with a strictly lower cost than costs[i]. Return zero for that token if no such tick exists. The cost list starts at tick zero. There are no quotes after its final entry.",
+    "constraints": [
+      "0 ≤ len(costs) = len(lifetimes) = n ≤ 3000",
+      "Costs and lifetimes are integers in [0, 10⁹]."
+    ],
+    "tests": [
+      {
+        "name": "An equal quote does not qualify",
+        "args": [
+          [
+            7,
+            7,
+            5
+          ],
+          [
+            2,
+            1,
+            3
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "One token expires too soon",
+        "args": [
+          [
+            8,
+            9,
+            3
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "A saving at the exact deadline",
+        "args": [
+          [
+            4,
+            8,
+            6,
+            2
+          ],
+          [
+            3,
+            2,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          3,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "Zero lifetime",
+        "args": [
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Empty prices",
+        "args": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "Nothing cheaper",
+        "args": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            8,
+            8,
+            8
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "followups": [
+      "How would the search change if every token required a different minimum saving?"
+    ],
+    "hints": [
+      "Find the first lower quote without considering expiry, then check whether it arrives in time.",
+      "Keep unresolved indices in a stack with nondecreasing prices. A lower quote resolves all more expensive indices at the top."
+    ],
+    "solutions": [
+      {
+        "title": "Inspect each token horizon",
+        "time": "O(n²)",
+        "space": "O(1)",
+        "explanation": "Walk forward only through known usable ticks. The first saving is the answer, even if a deeper discount appears later.",
+        "code": "def retry_delays(costs: list[int], lifetimes: list[int]) -> list[int]:\n    out = [0] * len(costs)\n    for i, cost in enumerate(costs):\n        stop = min(len(costs), i + lifetimes[i] + 1)\n        for j in range(i + 1, stop):\n            if costs[j] < cost:\n                out[i] = j - i\n                break\n    return out\n"
+      },
+      {
+        "title": "Resolve a stack of pending quotes",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "A popped quote has seen no earlier lower value. If that first saving already misses the deadline, all later ones miss it too. Each index is pushed and popped at most once.",
+        "code": "def retry_delays(costs: list[int], lifetimes: list[int]) -> list[int]:\n    out = [0] * len(costs)\n    pending = []\n    for j, cost in enumerate(costs):\n        while pending and costs[pending[-1]] > cost:\n            i = pending.pop()\n            if j - i <= lifetimes[i]:\n                out[i] = j - i\n        pending.append(j)\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Restart Badge",
+    "difficulty": "Easy",
+    "tags": [
+      "State machines",
+      "Strings"
+    ],
+    "signature": "def badge_ticks(log: str, required: int) -> list[int]:",
+    "description": "A device records one character per tick from tick zero. P is a passing check, F is a failed check, and a dash is a skipped check. A pass adds one point and a failure resets the score to zero. A skip leaves the score unchanged. At exactly required points the device immediately earns a badge and the score resets to zero. Return the ticks when badges are earned.",
+    "constraints": [
+      "0 ≤ log length n ≤ 5000",
+      "The log contains only P, F and the dash character (-).",
+      "1 ≤ required ≤ 5000"
+    ],
+    "tests": [
+      {
+        "name": "Skips preserve progress",
+        "args": [
+          "P--PP-P",
+          2
+        ],
+        "expected": [
+          3,
+          6
+        ]
+      },
+      {
+        "name": "A failure erases one pass",
+        "args": [
+          "PFPP",
+          2
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "name": "A badge spends all its points",
+        "args": [
+          "PPPPP",
+          2
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "name": "Every pass earns a badge",
+        "args": [
+          "-PFP",
+          1
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "name": "No checks",
+        "args": [
+          "",
+          3
+        ],
+        "expected": []
+      },
+      {
+        "name": "No passes",
+        "args": [
+          "F--F",
+          2
+        ],
+        "expected": []
+      }
+    ],
+    "followups": [
+      "How would a rule that points expire after a fixed number of ticks affect your data structure?"
+    ],
+    "hints": [
+      "Failures split the log into independent stretches.",
+      "Within each stretch, a badge follows each complete group of passes. A counter can recognize it without saving all pass positions."
+    ],
+    "solutions": [
+      {
+        "title": "Slice the passing ticks by stretch",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "Split on failures, recover the absolute positions of passing checks, and collect every completed group’s last pass.",
+        "code": "def badge_ticks(log: str, required: int) -> list[int]:\n    base = 0\n    badges = []\n    for stretch in log.split(\"F\"):\n        passes = [base + i for i, ch in enumerate(stretch) if ch == \"P\"]\n        badges.extend(passes[required - 1::required])\n        base += len(stretch) + 1\n    return badges\n"
+      },
+      {
+        "title": "Track unspent points",
+        "time": "O(n)",
+        "space": "O(1)",
+        "explanation": "Points since the last reset are the only state needed. Both failure and badge issuance clear that state.",
+        "code": "def badge_ticks(log: str, required: int) -> list[int]:\n    points = 0\n    badges = []\n    for tick, ch in enumerate(log):\n        if ch == \"F\":\n            points = 0\n        elif ch == \"P\":\n            points += 1\n            if points == required:\n                badges.append(tick)\n                points = 0\n    return badges\n"
+      }
+    ]
+  },
+  {
+    "title": "Final Turn on a Shared Spool",
+    "difficulty": "Hard",
+    "tags": [
+      "Queues",
+      "Sorting",
+      "Fenwick trees"
+    ],
+    "signature": "def spool_finishes(pages: list[int]) -> list[int]:",
+    "description": "At tick zero, jobs with the given positive page counts are waiting in input order. Each tick the printer takes the first job, prints one page and sends the job to the back if it has pages left. No jobs arrive later. Return the tick at which each original job finishes in input order. The first page finishes at tick 1.",
+    "constraints": [
+      "0 ≤ job count n ≤ 3000",
+      "Each job has between 1 and 1000 pages."
+    ],
+    "tests": [
+      {
+        "name": "A short job leaves the next round",
+        "args": [
+          [
+            2,
+            1,
+            3
+          ]
+        ],
+        "expected": [
+          4,
+          2,
+          6
+        ]
+      },
+      {
+        "name": "Equal lengths finish in queue order",
+        "args": [
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "name": "Several jobs end during one round",
+        "args": [
+          [
+            1,
+            3,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          7,
+          3,
+          6
+        ]
+      },
+      {
+        "name": "The only job gets every turn",
+        "args": [
+          [
+            9
+          ]
+        ],
+        "expected": [
+          9
+        ]
+      },
+      {
+        "name": "Idle printer",
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "The final two jobs tie in size",
+        "args": [
+          [
+            3,
+            1,
+            3
+          ]
+        ],
+        "expected": [
+          6,
+          2,
+          7
+        ]
+      }
+    ],
+    "followups": [
+      "How would you handle a printer that prints up to q pages per turn, charging one tick per printed page?"
+    ],
+    "hints": [
+      "An active job prints once per round. Group jobs by the round on which they leave.",
+      "Jump across whole rounds with no departures. A Fenwick tree of active positions gives the rank of each departing job within its final round."
+    ],
+    "solutions": [
+      {
+        "title": "Rotate a deque",
+        "time": "O(P)",
+        "space": "O(n)",
+        "explanation": "P is the total number of pages. Maintain the remaining count with each original index. Only unfinished jobs go back in the queue.",
+        "code": "def spool_finishes(pages: list[int]) -> list[int]:\n    from collections import deque\n\n    pending = deque(enumerate(pages))\n    finished = [0] * len(pages)\n    tick = 0\n    while pending:\n        i, left = pending.popleft()\n        tick += 1\n        if left == 1:\n            finished[i] = tick\n        else:\n            pending.append((i, left - 1))\n    return finished\n"
+      },
+      {
+        "title": "Jump to departure rounds",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "explanation": "All surviving jobs keep their relative order. A Fenwick tree starts with a one at every position. The prefix sum at each departure gives its one-based rank. Remove tied jobs only after assigning every rank for that round.",
+        "code": "def spool_finishes(pages: list[int]) -> list[int]:\n    from itertools import groupby\n\n    n = len(pages)\n    tree = [i & -i for i in range(n + 1)]\n\n    def rank(i):\n        total = 0\n        while i:\n            total += tree[i]\n            i -= i & -i\n        return total\n\n    def remove(i):\n        while i <= n:\n            tree[i] -= 1\n            i += i & -i\n\n    out = [0] * n\n    active = n\n    elapsed = previous = 0\n\n    def departure_round(i):\n        return pages[i]\n\n    order = sorted(range(n), key=departure_round)\n    for turn, group in groupby(order, key=departure_round):\n        leaving = list(group)\n        elapsed += (turn - previous - 1) * active\n        for i in leaving:\n            out[i] = elapsed + rank(i + 1)\n        elapsed += active\n        for i in leaving:\n            remove(i + 1)\n        active -= len(leaving)\n        previous = turn\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Peak Lamp Draw",
+    "difficulty": "Easy",
+    "tags": [
+      "Intervals",
+      "Sweep line"
+    ],
+    "signature": "def peak_draw(lamps: list[list[int]]) -> list[int]:",
+    "description": "A lamp reservation [start, stop, watts] draws watts during [start, stop). Draws add when lamps overlap. Return [earliest_tick, total_watts] for the maximum simultaneous draw over all nonnegative integer ticks. Return [0, 0] if there are no reservations.",
+    "constraints": [
+      "0 ≤ number of reservations n ≤ 1000",
+      "0 ≤ start < stop ≤ 10000",
+      "Each wattage is an integer in [1, 10000]."
+    ],
+    "tests": [
+      {
+        "name": "Overlap adds the wattages",
+        "args": [
+          [
+            [
+              4,
+              9,
+              8
+            ],
+            [
+              1,
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          11
+        ]
+      },
+      {
+        "name": "A handoff avoids an artificial peak",
+        "args": [
+          [
+            [
+              1,
+              5,
+              8
+            ],
+            [
+              5,
+              7,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          5,
+          9
+        ]
+      },
+      {
+        "name": "Earliest equal peak wins",
+        "args": [
+          [
+            [
+              6,
+              8,
+              5
+            ],
+            [
+              1,
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          5
+        ]
+      },
+      {
+        "name": "No reservations",
+        "args": [
+          []
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "All start together",
+        "args": [
+          [
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          9
+        ]
+      },
+      {
+        "name": "Two smaller starts share an end tick",
+        "args": [
+          [
+            [
+              1,
+              3,
+              7
+            ],
+            [
+              3,
+              6,
+              4
+            ],
+            [
+              3,
+              7,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          9
+        ]
+      }
+    ],
+    "followups": [
+      "How would you also return the total number of ticks spent at peak draw?"
+    ],
+    "hints": [
+      "The total changes only when a reservation starts or stops.",
+      "Sum changes at a shared tick before comparing the new total with the previous maximum."
+    ],
+    "solutions": [
+      {
+        "title": "Recount at start ticks",
+        "time": "O(n²)",
+        "space": "O(1)",
+        "explanation": "Since all wattages are positive, the first peak must occur at a start. Recount the active lamps there and break ties by time.",
+        "code": "def peak_draw(lamps: list[list[int]]) -> list[int]:\n    best = [0, 0]\n    for t, _, _ in lamps:\n        draw = sum(w for a, b, w in lamps if a <= t < b)\n        if draw > best[1] or (draw == best[1] and t < best[0]):\n            best = [t, draw]\n    return best\n"
+      },
+      {
+        "title": "Combine simultaneous changes",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "explanation": "A start adds watts and a stop subtracts them. Summing net changes in chronological order keeps the first occurrence of the peak.",
+        "code": "def peak_draw(lamps: list[list[int]]) -> list[int]:\n    changes = {}\n    for start, stop, watts in lamps:\n        changes[start] = changes.get(start, 0) + watts\n        changes[stop] = changes.get(stop, 0) - watts\n    best = [0, 0]\n    draw = 0\n    for t in sorted(changes):\n        draw += changes[t]\n        if draw > best[1]:\n            best = [t, draw]\n    return best\n"
+      }
+    ]
+  },
+  {
+    "title": "Rolling Three-Quarter Delay",
+    "difficulty": "Hard",
+    "tags": [
+      "Heaps",
+      "Sliding window",
+      "Order statistics"
+    ],
+    "signature": "def delay_marks(samples: list[int], width: int) -> list[int]:",
+    "description": "The delay board shows a mark after every complete window of width consecutive samples. Sort the window conceptually and take the value at one-based rank ceil(3 × width / 4), rounding the rank upward. Repeated values occupy separate ranks. Return the marks in order as the window moves one sample at a time. Return an empty list when no window is complete.",
+    "constraints": [
+      "0 ≤ number of samples n ≤ 3000",
+      "Each sample is an integer from 0 to 10⁹.",
+      "1 ≤ width ≤ 3000"
+    ],
+    "tests": [
+      {
+        "name": "Third of four sorted delays",
+        "args": [
+          [
+            7,
+            1,
+            2,
+            4,
+            9
+          ],
+          4
+        ],
+        "expected": [
+          4,
+          4
+        ]
+      },
+      {
+        "name": "Round the rank upward",
+        "args": [
+          [
+            5,
+            1,
+            9,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          9,
+          9
+        ]
+      },
+      {
+        "name": "A repeated delay occupies several ranks",
+        "args": [
+          [
+            2,
+            2,
+            5,
+            2,
+            1,
+            1
+          ],
+          4
+        ],
+        "expected": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "No full window",
+        "args": [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "name": "Width one",
+        "args": [
+          [
+            2,
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": [
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "Old high values drop out",
+        "args": [
+          [
+            9,
+            9,
+            8,
+            7,
+            1,
+            1,
+            0,
+            2
+          ],
+          4
+        ],
+        "expected": [
+          9,
+          8,
+          7,
+          1,
+          1
+        ]
+      }
+    ],
+    "followups": [
+      "How would you bound storage to a multiple of the window width for an endless stream?"
+    ],
+    "hints": [
+      "Partition the live values so the lower group contains exactly the desired rank in items.",
+      "Use a max-heap below the split and a min-heap above it. Pair each value with its index to distinguish ties, and discard expired heap roots before reading them."
+    ],
+    "solutions": [
+      {
+        "title": "Sort each complete window",
+        "time": "O(n w log(w + 1))",
+        "space": "O(w)",
+        "explanation": "With w equal to width, integer ceiling division gives the one-based rank. Subtract one for the sorted list index.",
+        "code": "def delay_marks(samples: list[int], width: int) -> list[int]:\n    rank = (3 * width + 3) // 4\n    out = []\n    for start in range(len(samples) - width + 1):\n        ordered = sorted(samples[start:start + width])\n        out.append(ordered[rank - 1])\n    return out\n"
+      },
+      {
+        "title": "Maintain a split between two heaps",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "explanation": "The lower heap holds the smallest live pairs through the target rank. Its root is the mark. Count live lower entries separately because expired entries may remain buried. Each insertion and expiration changes the desired split by at most one place.",
+        "code": "def delay_marks(samples: list[int], width: int) -> list[int]:\n    from heapq import heappop, heappush\n\n    rank = (3 * width + 3) // 4\n    low = []\n    high = []\n    low_size = 0\n    out = []\n\n    def boundary():\n        return -low[0][0], -low[0][1]\n\n    def prune(left):\n        while low and -low[0][1] < left:\n            heappop(low)\n        while high and high[0][1] < left:\n            heappop(high)\n\n    for i, value in enumerate(samples):\n        if not low or (value, i) <= boundary():\n            heappush(low, (-value, -i))\n            low_size += 1\n        else:\n            heappush(high, (value, i))\n\n        left = i - width + 1\n        if left > 0 and (samples[left - 1], left - 1) <= boundary():\n            low_size -= 1\n        prune(left)\n        goal = min(rank, i + 1)\n        while low_size > goal:\n            neg_value, neg_index = heappop(low)\n            heappush(high, (-neg_value, -neg_index))\n            low_size -= 1\n            prune(left)\n        while low_size < goal:\n            v, j = heappop(high)\n            heappush(low, (-v, -j))\n            low_size += 1\n            prune(left)\n        if left >= 0:\n            out.append(boundary()[0])\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "Pinned Preview Cache",
+    "difficulty": "Medium",
+    "tags": [
+      "Queues",
+      "Hash tables",
+      "Cache design"
+    ],
+    "signature": "def preview_cache(capacity: int, actions: list[list[int]]) -> list[int]:",
+    "description": "An empty cache stores up to capacity positive keys. Each [op, key] uses 0 to view, 1 to pin a resident key, or 2 to unpin a pinned key. Ineffective pin and unpin actions do nothing. A view of a resident key returns 0. A miss fills a spare slot and returns -1, or evicts the least recently used unpinned key and returns that evicted key. If no slot or victim exists, return -2 and leave the cache unchanged. Views make unpinned keys most recent, including new entries. Pinned keys are immune to eviction and rejoin as most recent when unpinned. Return one result per view only.",
+    "constraints": [
+      "0 ≤ capacity c ≤ 1000",
+      "0 ≤ number of actions n ≤ 3000",
+      "Each op belongs to {0, 1, 2} and each key is an integer in [1, 10⁹]."
+    ],
+    "tests": [
+      {
+        "name": "Pin protects the oldest key",
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          -1,
+          -1,
+          2,
+          0
+        ]
+      },
+      {
+        "name": "A full pinned cache refuses a miss",
+        "args": [
+          1,
+          [
+            [
+              0,
+              8
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          -1,
+          -2,
+          8
+        ]
+      },
+      {
+        "name": "Unpin makes a key most recent",
+        "args": [
+          2,
+          [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          -1,
+          -1,
+          4
+        ]
+      },
+      {
+        "name": "Zero capacity",
+        "args": [
+          0,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          -2,
+          -2
+        ]
+      },
+      {
+        "name": "A hit moves an ordinary key to the back of the eviction order",
+        "args": [
+          2,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          -1,
+          -1,
+          0,
+          3
+        ]
+      },
+      {
+        "name": "Unpinning an ordinary key does nothing",
+        "args": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          -1,
+          -1,
+          1
+        ]
+      },
+      {
+        "name": "No views",
+        "args": [
+          3,
+          [
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              9
+            ]
+          ]
+        ],
+        "expected": []
+      }
+    ],
+    "followups": [
+      "How could you allow repeated pin requests from independent readers, each needing a matching release?"
+    ],
+    "hints": [
+      "Only keys eligible for eviction need to appear in recency order.",
+      "Keep an ordered dictionary of ordinary keys and a separate set of pinned keys. Move a key between them when its status changes."
+    ],
+    "solutions": [
+      {
+        "title": "Scan last-use timestamps",
+        "time": "O(n(c + 1))",
+        "space": "O(c)",
+        "explanation": "Store each resident key with its last use. A full miss scans unpinned candidates for the minimum timestamp. A successful unpin sets a fresh timestamp.",
+        "code": "def preview_cache(capacity: int, actions: list[list[int]]) -> list[int]:\n    last = {}\n    pinned = set()\n    out = []\n    for t, (op, key) in enumerate(actions):\n        if op == 1:\n            if key in last:\n                pinned.add(key)\n        elif op == 2:\n            if key in pinned:\n                pinned.remove(key)\n                last[key] = t\n        elif key in last:\n            last[key] = t\n            out.append(0)\n        else:\n            result = -1\n            if len(last) == capacity:\n                candidates = (k for k in last if k not in pinned)\n                result = min(candidates, key=last.get, default=-2)\n                if result == -2:\n                    out.append(-2)\n                    continue\n                del last[result]\n            last[key] = t\n            out.append(result)\n    return out\n"
+      },
+      {
+        "title": "Maintain an eviction order",
+        "time": "O(n) expected",
+        "space": "O(c)",
+        "explanation": "Only ordinary keys participate in the ordered dictionary. Its first item is always the next victim. A pinned hit leaves the order unchanged.",
+        "code": "def preview_cache(capacity: int, actions: list[list[int]]) -> list[int]:\n    from collections import OrderedDict\n\n    ordinary = OrderedDict()\n    pinned = set()\n    out = []\n    for op, key in actions:\n        if op == 1:\n            if key in ordinary:\n                del ordinary[key]\n                pinned.add(key)\n        elif op == 2:\n            if key in pinned:\n                pinned.remove(key)\n                ordinary[key] = None\n        elif key in pinned:\n            out.append(0)\n        elif key in ordinary:\n            ordinary.move_to_end(key)\n            out.append(0)\n        elif len(ordinary) + len(pinned) < capacity:\n            ordinary[key] = None\n            out.append(-1)\n        elif ordinary:\n            victim, _ = ordinary.popitem(last=False)\n            ordinary[key] = None\n            out.append(victim)\n        else:\n            out.append(-2)\n    return out\n"
+      }
+    ]
+  },
+  {
+    "title": "One Free Relay Stop",
+    "difficulty": "Hard",
+    "tags": [
+      "Dynamic programming",
+      "Monotonic queues",
+      "Shortest paths"
+    ],
+    "signature": "def relay_fee(positions: list[int], fees: list[int], reach: int) -> int:",
+    "description": "A signal starts at the first relay and must reach the last. Each hop moves strictly forward by at most reach distance units. Landing at an intermediate relay costs its fee. The first and last relays are always free. A single voucher can waive the entire fee at any one intermediate landing. Return the minimum total fee to reach the last relay, or -1 if it is unreachable. A single relay is already the destination.",
+    "constraints": [
+      "1 ≤ len(positions) = len(fees) = n ≤ 2000",
+      "Positions are strictly increasing integers in [0, 10⁹].",
+      "Fees are integers in [0, 10⁶] with fees[0] = fees[-1] = 0.",
+      "1 ≤ reach ≤ 10⁹"
+    ],
+    "tests": [
+      {
+        "name": "Save the voucher for the expensive stop",
+        "args": [
+          [
+            0,
+            3,
+            6,
+            9
+          ],
+          [
+            0,
+            4,
+            9,
+            0
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "name": "One expensive stop can make the entire route free",
+        "args": [
+          [
+            0,
+            2,
+            4,
+            6,
+            8
+          ],
+          [
+            0,
+            5,
+            20,
+            5,
+            0
+          ],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "name": "A gap is too wide",
+        "args": [
+          [
+            2,
+            3,
+            9
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "name": "Already there",
+        "args": [
+          [
+            7
+          ],
+          [
+            0
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "name": "A direct hop",
+        "args": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            0
+          ],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Only one of three equal fees can be waived",
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            2,
+            2,
+            2,
+            0
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "name": "Waiving the relay at position three gives the cheapest path",
+        "args": [
+          [
+            0,
+            1,
+            3,
+            4,
+            6,
+            8,
+            9
+          ],
+          [
+            0,
+            1,
+            10,
+            3,
+            3,
+            2,
+            0
+          ],
+          3
+        ],
+        "expected": 3
+      }
+    ],
+    "followups": [
+      "How would you return an optimal sequence of stops and identify the waived fee?"
+    ],
+    "hints": [
+      "Keep two minimum costs at each relay, one without any waiver and one allowing up to one waiver.",
+      "For each cost series, keep a deque of reachable previous relays ordered by increasing cost. A newer no-more-expensive relay dominates an older one."
+    ],
+    "solutions": [
+      {
+        "title": "Check every reachable predecessor",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "A normal landing adds the fee to either state. Waiving this landing uses the previous cost with no waiver. The destination costs zero, so allowing a waiver there has no benefit.",
+        "code": "def relay_fee(positions: list[int], fees: list[int], reach: int) -> int:\n    n = len(positions)\n    plain = [float(\"inf\")] * n\n    discount = plain.copy()\n    plain[0] = discount[0] = 0\n    for i in range(1, n):\n        for j in range(i - 1, -1, -1):\n            if positions[i] - positions[j] > reach:\n                break\n            plain[i] = min(plain[i], plain[j] + fees[i])\n            discount[i] = min(discount[i], discount[j] + fees[i], plain[j])\n    return -1 if discount[-1] == float(\"inf\") else discount[-1]\n"
+      },
+      {
+        "title": "Slide two minimum-cost deques",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "Both transitions need only the lowest reachable value in each state. Discard expired positions and remove older candidates that cost at least as much as a new one. If a gap is too wide, no later relay can bridge it.",
+        "code": "def relay_fee(positions: list[int], fees: list[int], reach: int) -> int:\n    from collections import deque\n\n    plain = deque([(positions[0], 0)])\n    discount = deque([(positions[0], 0)])\n\n    def offer(queue, position, cost):\n        while queue and queue[-1][1] >= cost:\n            queue.pop()\n        queue.append((position, cost))\n\n    answer = 0\n    for i in range(1, len(positions)):\n        x = positions[i]\n        for queue in (plain, discount):\n            while queue and x - queue[0][0] > reach:\n                queue.popleft()\n        if not plain:\n            return -1\n        full = plain[0][1] + fees[i]\n        answer = min(discount[0][1] + fees[i], plain[0][1])\n        offer(plain, x, full)\n        offer(discount, x, answer)\n    return answer\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,277 @@
+#today,
+#exams {
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #e0dafa;
+}
+#today.planned {
+  color: var(--mint);
+}
+#today.planned:after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.independent :is(#today, #exams, #todayBar) {
+  display: none !important;
+}
+#todayBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #191937;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border);
+  min-height: 42px;
+}
+#todayBar button {
+  color: var(--lav);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#todayBar .dailyLabel {
+  color: var(--mint);
+  font-weight: 600;
+}
+#todayBar #dailyNext {
+  background: #244247;
+  color: var(--mint);
+  padding-inline: 14px;
+}
+.dailyBrief {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px;
+  color: #dadbee;
+}
+dialog:has(.studyBox) {
+  width: min(92vw, 570px);
+  max-height: 90dvh;
+}
+.studyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.studyBox > .row,
+.studyFocus > .row {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.studyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.studyGrid:has(#sessionMode) {
+  grid-template-columns: 2.4fr 1fr 1fr;
+}
+.studyField {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.studyField select,
+.studyFocus textarea {
+  min-width: 0;
+  width: 100%;
+  background: var(--night);
+  font: inherit;
+  color: var(--white);
+  padding: 9px;
+  font-size: 14px;
+  border: 1px solid #49476d;
+  border-radius: 8px;
+}
+.studyFocus textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.studyCosts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studyCosts input {
+  accent-color: var(--mint);
+  width: 16px;
+  height: 16px;
+}
+.studyPolicy,
+.studyCopy,
+.studyNote,
+.studyStep p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.studyPolicy {
+  border-left: 2px solid var(--lav);
+  background: #232144;
+  padding: 10px 12px;
+}
+.studyInfo {
+  font-size: 13px;
+  color: var(--mint);
+}
+.studyInfo:empty,
+.studyOutline:empty {
+  display: none;
+}
+.studyOutline {
+  max-height: 30dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.studyStep {
+  display: flex;
+  gap: 14px;
+  padding: 10px 6px;
+  border-top: 1px solid var(--border);
+  align-items: start;
+}
+.studyStep > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studyStep.current {
+  background: #242142;
+}
+.stepNumber {
+  font: 14px var(--mono);
+  color: var(--dim);
+  padding-top: 2px;
+}
+.studyStep strong,
+.studyOutcome {
+  display: block;
+}
+.studyStep small,
+.studyFocus small,
+.studyOutcome {
+  color: var(--mint);
+}
+.studyBox summary,
+.studyBox button.small {
+  color: var(--lav);
+  cursor: pointer;
+}
+.studyBox summary {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.studyFocus {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #49476d;
+  background: #1c1b3a;
+  border-radius: 12px;
+}
+.studyBox button {
+  white-space: normal;
+}
+.studyBox > .primary {
+  width: 100%;
+  min-height: 42px;
+}
+.studyHistory button {
+  display: flex;
+  margin-top: 8px;
+  width: 100%;
+  font-size: 13px;
+}
+@media (max-width: 1240px) {
+  body > header {
+    gap: 11px;
+    padding-inline: 15px;
+  }
+  body > header .brand {
+    padding-right: 12px;
+    gap: 6px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 1080px) {
+  body > header .brand b {
+    display: none;
+  }
+  body > header #assistant span {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  body > header .brand span,
+  body > header #keys {
+    display: none;
+  }
+}
+@media (max-width: 845px) {
+  body > header .switch {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  body > header .brand {
+    display: none;
+  }
+  #todayBar {
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  .dailyBrief {
+    display: none;
+  }
+  #today,
+  #exams {
+    font-size: 13px;
+  }
+  body > header #review {
+    font-size: 13px;
+  }
+  body > header #browse .glyph {
+    display: none;
+  }
+  body > header:has(#review) {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+}
+@media (max-width: 510px) {
+  .studyGrid:has(#sessionMode) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studyField:has(#sessionMode) {
+    grid-column: 1/-1;
+  }
+  dialog:has(.studyBox) {
+    padding: 12px;
+  }
+  .studyStep {
+    gap: 9px;
+  }
+  .studyBox {
+    gap: 10px;
+  }
+}
+@media (max-width: 390px) {
+  body > header:is(:has(#review)) :is(#today, #exams, #review, #browse) {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  body > header:has(#review) {
+    gap: 2px;
+  }
+  body > header #assistant,
+  body > header #backups {
+    padding: 0;
+    width: 29px;
+  }
+}

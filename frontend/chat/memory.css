@@ -1,0 +1,116 @@
+dialog:has(.memoryPanel) {
+  width: 590px;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.memoryPanel {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.memoryPanel :is(select, textarea) {
+  border: 1px solid #515275;
+  background: #11112b;
+  color: var(--text, #fafafe);
+  font: inherit;
+  padding: 9px;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.memoryPanel textarea {
+  resize: vertical;
+  min-height: 65px;
+  margin: 9px 0 2px;
+}
+.memoryHead,
+.memoryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.memoryHead {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.memoryPrefs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+}
+.memoryPanel .small {
+  color: var(--mint);
+  border: 1px solid #416461;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.memoryPanel :is(.small:hover, [aria-pressed='true']) {
+  background: #204347;
+}
+.memoryField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #d3d4f6;
+  font-size: 13px;
+}
+.memoryField small,
+.memoryHelp,
+.memoryCard small {
+  color: #c4c4df;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.memoryHelp {
+  margin: 6px 0 12px;
+}
+.memoryCard {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #212143;
+  margin: 12px 0;
+}
+.memoryCard strong {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--mint);
+}
+.memoryCard p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.memoryActions {
+  margin-top: 9px;
+}
+.memoryCount {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.memoryStatus:not(:empty) {
+  position: sticky;
+  top: 0;
+  background: #193247;
+  color: #c9f8ee;
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 1;
+}
+#chatInspector .row:has(#chatMemory) {
+  flex-wrap: wrap;
+}
+#chatInspector #chatMemory {
+  color: var(--mint);
+  flex: 0 0 auto;
+}
+.chat-meta .memoryPin {
+  color: var(--lav);
+  flex: 0 0 25px;
+}
+.chat-meta small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

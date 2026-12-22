@@ -1,0 +1,3508 @@
+[
+  {
+    "title": "Seed Vault Requests",
+    "difficulty": "Easy",
+    "tags": [
+      "Arrays",
+      "Simulation"
+    ],
+    "signature": "def declined_requests(capacity: int, changes: list[int]) -> list[int]:",
+    "description": "A seed vault starts empty and holds at most capacity packets. In order, each positive change delivers packets and each negative change withdraws them. Apply a request in full if the new stock would be between 0 and capacity inclusive. Otherwise leave the stock unchanged. Return the zero-based indices of declined requests in arrival order. A zero change always succeeds.",
+    "constraints": [
+      "0 <= capacity <= 1,000,000",
+      "0 <= len(changes) <= 2,000",
+      "Each change is between -1,000,000 and 1,000,000."
+    ],
+    "tests": [
+      {
+        "name": "An overfill leaves room for a smaller delivery",
+        "args": [
+          7,
+          [
+            4,
+            4,
+            3,
+            -7
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "name": "A failed withdrawal leaves the stock intact",
+        "args": [
+          5,
+          [
+            -1,
+            3,
+            -4,
+            -3,
+            -1
+          ]
+        ],
+        "expected": [
+          0,
+          2,
+          4
+        ]
+      },
+      {
+        "name": "A closed vault still accepts zero changes",
+        "args": [
+          0,
+          [
+            0,
+            1,
+            -1,
+            0
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "No requests",
+        "args": [
+          8,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "Both limits are allowed",
+        "args": [
+          9,
+          [
+            9,
+            -9,
+            9,
+            0
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "name": "Large requests fail independently",
+        "args": [
+          4,
+          [
+            5,
+            6,
+            -9,
+            1,
+            -1
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      }
+    ],
+    "followups": [
+      "How would you support undoing the most recent successful request while processing the log?"
+    ],
+    "hints": [
+      "Recompute the stock using only earlier successful changes.",
+      "A single running total contains all the information the next decision needs."
+    ],
+    "solutions": [
+      {
+        "title": "Accepted ledger",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "Keep every successful change and sum the ledger before trying each request. The ledger grows only after a successful check.",
+        "code": "def declined_requests(capacity: int, changes: list[int]) -> list[int]:\n    accepted = []\n    declined = []\n    for i, change in enumerate(changes):\n        if 0 <= sum(accepted) + change <= capacity:\n            accepted.append(change)\n        else:\n            declined.append(i)\n    return declined\n"
+      },
+      {
+        "title": "Running stock",
+        "time": "O(n)",
+        "space": "O(1) excluding output",
+        "explanation": "Keep the sum of accepted changes in stock. A declined request leaves that sum untouched, so the next request sees the correct balance.",
+        "code": "def declined_requests(capacity: int, changes: list[int]) -> list[int]:\n    stock = 0\n    declined = []\n    for i, change in enumerate(changes):\n        candidate = stock + change\n        if 0 <= candidate <= capacity:\n            stock = candidate\n        else:\n            declined.append(i)\n    return declined\n"
+      }
+    ]
+  },
+  {
+    "title": "Glass Sign Wiring",
+    "difficulty": "Easy",
+    "tags": [
+      "Strings",
+      "Arrays",
+      "Traversal"
+    ],
+    "signature": "def wire_sign(rows: list[str]) -> str:",
+    "description": "A sign has left-aligned rows of colored bulbs. Each character names one bulb. Starting at column 0, read even-numbered columns from top to bottom and odd-numbered columns from bottom to top. Skip any row that has no bulb in the current column. Return the colors in wiring order as one string. An empty sign produces the empty string.",
+    "constraints": [
+      "0 <= len(rows) <= 500",
+      "Each row contains 0 to 500 uppercase English letters."
+    ],
+    "tests": [
+      {
+        "name": "The wire climbs the middle column",
+        "args": [
+          [
+            "ABC",
+            "DEF"
+          ]
+        ],
+        "expected": "ADEBCF"
+      },
+      {
+        "name": "Short rows leave gaps",
+        "args": [
+          [
+            "TOP",
+            "X",
+            "YZ"
+          ]
+        ],
+        "expected": "TXYZOP"
+      },
+      {
+        "name": "Blank rows add no bulbs",
+        "args": [
+          [
+            "",
+            "AY",
+            "",
+            "B"
+          ]
+        ],
+        "expected": "ABY"
+      },
+      {
+        "name": "An empty frame",
+        "args": [
+          []
+        ],
+        "expected": ""
+      },
+      {
+        "name": "Only blank rows",
+        "args": [
+          [
+            "",
+            ""
+          ]
+        ],
+        "expected": ""
+      },
+      {
+        "name": "The fourth column also runs upward",
+        "args": [
+          [
+            "ABCD",
+            "EFGH",
+            "IJKL"
+          ]
+        ],
+        "expected": "AEIJFBCGKLHD"
+      }
+    ],
+    "followups": [
+      "If rows arrive one at a time, which parts of the output could you emit before the final row arrives?"
+    ],
+    "hints": [
+      "The direction depends on the column index even when some rows are missing.",
+      "Try collecting the existing bulbs into separate column lists during a single pass over the rows."
+    ],
+    "solutions": [
+      {
+        "title": "Scan by column",
+        "time": "O(r × (w + 1))",
+        "space": "O(b + 1)",
+        "explanation": "Find the widest row, then visit all r rows for each of the w columns. The length check keeps gaps out of the b collected bulbs.",
+        "code": "def wire_sign(rows: list[str]) -> str:\n    width = max((len(row) for row in rows), default=0)\n    bulbs = []\n    for col in range(width):\n        order = rows if col % 2 == 0 else reversed(rows)\n        for row in order:\n            if col < len(row):\n                bulbs.append(row[col])\n    return ''.join(bulbs)\n"
+      },
+      {
+        "title": "Gather occupied positions",
+        "time": "O(r + b)",
+        "space": "O(b + 1)",
+        "explanation": "Append each of the b bulbs to its column in top-down order while visiting the r rows. Reversing odd columns then gives the required path.",
+        "code": "def wire_sign(rows: list[str]) -> str:\n    columns = []\n    for row in rows:\n        for col, bulb in enumerate(row):\n            if col == len(columns):\n                columns.append([])\n            columns[col].append(bulb)\n\n    for col in range(1, len(columns), 2):\n        columns[col].reverse()\n    return ''.join(''.join(column) for column in columns)\n"
+      }
+    ]
+  },
+  {
+    "title": "Gallery Crossings",
+    "difficulty": "Easy",
+    "tags": [
+      "Strings",
+      "Counting",
+      "Hash Table"
+    ],
+    "signature": "def favorite_crossing(route: str) -> str:",
+    "description": "Each letter in route records a room visited by a gallery guide. Consecutive observations of different rooms count as a directed crossing. For example, AB and BA count separately. Return the two-letter crossing with the most occurrences, breaking ties by the earliest first occurrence. Return an empty string if there are no crossings.",
+    "constraints": [
+      "0 <= len(route) <= 2,000",
+      "Room names are single uppercase English letters."
+    ],
+    "tests": [
+      {
+        "name": "Repeated observations within a room create no crossings",
+        "args": [
+          "AABBCAB"
+        ],
+        "expected": "AB"
+      },
+      {
+        "name": "The first direction wins a tie",
+        "args": [
+          "BABAQAB"
+        ],
+        "expected": "BA"
+      },
+      {
+        "name": "One room has no crossings",
+        "args": [
+          "QQQ"
+        ],
+        "expected": ""
+      },
+      {
+        "name": "No observations",
+        "args": [
+          ""
+        ],
+        "expected": ""
+      },
+      {
+        "name": "Only one visit",
+        "args": [
+          "V"
+        ],
+        "expected": ""
+      },
+      {
+        "name": "A later crossing overtakes the first",
+        "args": [
+          "XKLKLKL"
+        ],
+        "expected": "KL"
+      },
+      {
+        "name": "The earliest crossing wins even if another reaches two first",
+        "args": [
+          "ABCBCAB"
+        ],
+        "expected": "AB"
+      }
+    ],
+    "followups": [
+      "How would you count crossings if travel in either direction used the same doorway?"
+    ],
+    "hints": [
+      "Look at every adjacent pair, including pairs that overlap.",
+      "Python dictionaries keep keys in first-insertion order. A strict improvement preserves the earliest key on ties."
+    ],
+    "solutions": [
+      {
+        "title": "Recount each crossing",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "Build the list of actual crossings. Compare counts in route order and replace the winner only on a strictly larger count.",
+        "code": "def favorite_crossing(route: str) -> str:\n    crossings = [a + b for a, b in zip(route, route[1:]) if a != b]\n    winner = ''\n    high = 0\n    for crossing in crossings:\n        frequency = crossings.count(crossing)\n        if frequency > high:\n            winner = crossing\n            high = frequency\n    return winner\n"
+      },
+      {
+        "title": "Ordered frequency table",
+        "time": "O(n) expected",
+        "space": "O(d) for d distinct crossings",
+        "explanation": "Each crossing first enters the table in route order. max keeps the first key at the maximum frequency, which resolves ties after all counts are known.",
+        "code": "def favorite_crossing(route: str) -> str:\n    counts = {}\n    for i in range(1, len(route)):\n        if route[i - 1] != route[i]:\n            crossing = route[i - 1:i + 1]\n            counts[crossing] = counts.get(crossing, 0) + 1\n    return max(counts, key=counts.get, default='')\n"
+      }
+    ]
+  },
+  {
+    "title": "Printer Bar Escapes",
+    "difficulty": "Easy",
+    "tags": [
+      "Strings",
+      "Parsing"
+    ],
+    "signature": "def decode_strips(tape: str) -> list[str]:",
+    "description": "A printer tape uses vertical bars to separate text strips. Read left to right. Two consecutive bars together print one literal bar in the current strip. A single remaining bar ends that strip and starts the next one. Preserve all empty strips, including a final empty strip after a separator. Return the decoded strips. An empty tape represents one empty strip.",
+    "constraints": [
+      "0 <= len(tape) <= 10,000",
+      "The tape contains lowercase English letters, spaces and vertical bars."
+    ],
+    "tests": [
+      {
+        "name": "A doubled bar prints on the first strip",
+        "args": [
+          "ab||c|d"
+        ],
+        "expected": [
+          "ab|c",
+          "d"
+        ]
+      },
+      {
+        "name": "Three bars print a bar before splitting",
+        "args": [
+          "a|||b"
+        ],
+        "expected": [
+          "a|",
+          "b"
+        ]
+      },
+      {
+        "name": "Leading and trailing separators preserve blanks",
+        "args": [
+          "|fox|"
+        ],
+        "expected": [
+          "",
+          "fox",
+          ""
+        ]
+      },
+      {
+        "name": "Empty roll",
+        "args": [
+          ""
+        ],
+        "expected": [
+          ""
+        ]
+      },
+      {
+        "name": "Only literal bars",
+        "args": [
+          "||||"
+        ],
+        "expected": [
+          "||"
+        ]
+      },
+      {
+        "name": "Spaces survive decoding",
+        "args": [
+          " x |  |||"
+        ],
+        "expected": [
+          " x ",
+          "  |",
+          ""
+        ]
+      },
+      {
+        "name": "A single separator",
+        "args": [
+          "|"
+        ],
+        "expected": [
+          "",
+          ""
+        ]
+      }
+    ],
+    "followups": [
+      "How could a decoder preserve the correct meaning when a pair of bars straddles two incoming chunks?"
+    ],
+    "hints": [
+      "Pair bars starting from the left edge of each run.",
+      "Either look ahead one character at a time or count the bars in a run and divide by two."
+    ],
+    "solutions": [
+      {
+        "title": "Consume pairs greedily",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "At a bar, check for a partner before treating it as a separator. Advance by two only for a pair. The last strip always needs to be appended.",
+        "code": "def decode_strips(tape: str) -> list[str]:\n    strips = []\n    current = []\n    i = 0\n    while i < len(tape):\n        if tape.startswith('||', i):\n            current.append('|')\n            i += 2\n            continue\n        if tape[i] == '|':\n            strips.append(''.join(current))\n            current = []\n        else:\n            current.append(tape[i])\n        i += 1\n    strips.append(''.join(current))\n    return strips\n"
+      },
+      {
+        "title": "Decode whole runs",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "Group adjacent characters by whether they are bars. A run encodes one literal per pair and a strip break when its length is odd.",
+        "code": "def decode_strips(tape: str) -> list[str]:\n    from itertools import groupby\n\n    strips = []\n    pieces = []\n    for bars, group in groupby(tape, key=lambda c: c == '|'):\n        run = ''.join(group)\n        if not bars:\n            pieces.append(run)\n            continue\n        pairs, split = divmod(len(run), 2)\n        pieces.append('|' * pairs)\n        if split:\n            strips.append(''.join(pieces))\n            pieces = []\n    strips.append(''.join(pieces))\n    return strips\n"
+      }
+    ]
+  },
+  {
+    "title": "Patchwork End Trim",
+    "difficulty": "Easy",
+    "tags": [
+      "Strings",
+      "Two Pointers"
+    ],
+    "signature": "def trim_patchwork(band: str) -> str:",
+    "description": "Each letter names the color of a patch in a band. If the two ends have the same color and there are at least two patches, remove every consecutive patch of that color touching either end. If those runs meet, remove the entire band. Repeat until no removal is possible. Return the remaining colors in their original order. A lone patch stays.",
+    "constraints": [
+      "0 <= len(band) <= 4,000",
+      "All colors are lowercase English letters."
+    ],
+    "tests": [
+      {
+        "name": "Two layers leave one center patch",
+        "args": [
+          "aabbcbba"
+        ],
+        "expected": "c"
+      },
+      {
+        "name": "Different ends stop the trim immediately",
+        "args": [
+          "aabccc"
+        ],
+        "expected": "aabccc"
+      },
+      {
+        "name": "Overlapping end runs clear the band",
+        "args": [
+          "zzzzz"
+        ],
+        "expected": ""
+      },
+      {
+        "name": "One patch is protected",
+        "args": [
+          "p"
+        ],
+        "expected": "p"
+      },
+      {
+        "name": "No patches",
+        "args": [
+          ""
+        ],
+        "expected": ""
+      },
+      {
+        "name": "Unequal runs are both stripped",
+        "args": [
+          "rrrxyrr"
+        ],
+        "expected": "xy"
+      },
+      {
+        "name": "An even center disappears",
+        "args": [
+          "abccba"
+        ],
+        "expected": ""
+      }
+    ],
+    "followups": [
+      "How would you report the original index ranges removed in each round?"
+    ],
+    "hints": [
+      "A round can remove different numbers of patches from the two ends.",
+      "Represent the remaining band with two bounds and slice only once at the end."
+    ],
+    "solutions": [
+      {
+        "title": "Strip a color each round",
+        "time": "O(n²)",
+        "space": "O(n)",
+        "explanation": "The single-character argument to strip removes exactly the two matching end runs. Each intermediate string can require a new copy.",
+        "code": "def trim_patchwork(band: str) -> str:\n    while len(band) >= 2 and band[0] == band[-1]:\n        band = band.strip(band[0])\n    return band\n"
+      },
+      {
+        "title": "Move the two edges",
+        "time": "O(n)",
+        "space": "O(1) excluding output",
+        "explanation": "Bound the remaining substring by inclusive indices. Move each bound past the chosen color without crossing into already removed patches.",
+        "code": "def trim_patchwork(band: str) -> str:\n    left, right = 0, len(band) - 1\n    while left < right and band[left] == band[right]:\n        color = band[left]\n        while left <= right and band[left] == color:\n            left += 1\n        while left <= right and band[right] == color:\n            right -= 1\n    return band[left:right + 1]\n"
+      }
+    ]
+  },
+  {
+    "title": "Rotating Tile Stamps",
+    "difficulty": "Easy",
+    "tags": [
+      "Grouping",
+      "Strings",
+      "Hash Table"
+    ],
+    "signature": "def stamp_origins(stamps: list[str]) -> list[int]:",
+    "description": "A square stamp is recorded by its four corner letters in clockwise order, starting at the top left. Two observations show the same design if a rotation by any whole number of quarter turns makes them match. Flipping is forbidden. For each observation return the earliest zero-based index of its design, including the observation itself as a candidate. Preserve input order.",
+    "constraints": [
+      "0 <= len(stamps) <= 2,000",
+      "Each stamp consists of exactly four uppercase English letters."
+    ],
+    "tests": [
+      {
+        "name": "A rotation shares the first index",
+        "args": [
+          [
+            "ABCD",
+            "BCDA",
+            "DABC"
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "A mirror image starts a new design",
+        "args": [
+          [
+            "ABCD",
+            "ADCB",
+            "DCBA"
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "Repeated corners can hide a half turn",
+        "args": [
+          [
+            "ABAB",
+            "BABA",
+            "AABB",
+            "ABBA"
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "Empty tray",
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "One repeated color",
+        "args": [
+          [
+            "HHHH",
+            "HHHH"
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "The earliest matching index persists",
+        "args": [
+          [
+            "WXYZ",
+            "PQRQ",
+            "YZWX",
+            "RQPQ",
+            "WXYZ"
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "followups": [
+      "How would the grouping key change if a stamp could also be flipped over?"
+    ],
+    "hints": [
+      "Double a four-letter string and inspect its four-letter substrings.",
+      "All rotations of the same stamp have the same lexicographically smallest rotation."
+    ],
+    "solutions": [
+      {
+        "title": "Search older stamps",
+        "time": "O(n²)",
+        "space": "O(1) excluding output",
+        "explanation": "Every four-letter window of a doubled stamp is a rotation. Scan the input from the beginning until a matching design appears. The current stamp guarantees a match.",
+        "code": "def stamp_origins(stamps: list[str]) -> list[int]:\n    origins = []\n    for stamp in stamps:\n        doubled = stamp + stamp\n        for i, previous in enumerate(stamps):\n            if previous in doubled:\n                origins.append(i)\n                break\n    return origins\n"
+      },
+      {
+        "title": "Use a rotation key",
+        "time": "O(n) expected",
+        "space": "O(d) for d designs",
+        "explanation": "The smallest of the four rotations uniquely identifies the rotation group. setdefault retains the first index for each group.",
+        "code": "def stamp_origins(stamps: list[str]) -> list[int]:\n    first = {}\n    origins = []\n    for i, stamp in enumerate(stamps):\n        key = min(stamp[k:] + stamp[:k] for k in range(4))\n        origins.append(first.setdefault(key, i))\n    return origins\n"
+      }
+    ]
+  },
+  {
+    "title": "Field Station Census",
+    "difficulty": "Easy",
+    "tags": [
+      "Grouping",
+      "Sets",
+      "Counting"
+    ],
+    "signature": "def station_census(logs: list[list[str]], threshold: int) -> list[str]:",
+    "description": "Each inner list records the bird codes heard by one field station in a day. A station contributes at most one sighting for a code, even if it heard the bird repeatedly. Return every code whose station count reaches or exceeds threshold. Order results by first appearance when reading the logs from left to right, one station at a time. Include each result once.",
+    "constraints": [
+      "0 <= len(logs) <= 500",
+      "At most 3,000 observations in total. Each code is 1 to 8 lowercase English letters.",
+      "1 <= threshold <= 500"
+    ],
+    "tests": [
+      {
+        "name": "Repeated calls count once per station",
+        "args": [
+          [
+            [
+              "jay",
+              "jay",
+              "wren"
+            ],
+            [
+              "wren"
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          "wren"
+        ]
+      },
+      {
+        "name": "First sighting sets order even if another qualifies sooner",
+        "args": [
+          [
+            [
+              "owl",
+              "auk"
+            ],
+            [
+              "auk"
+            ],
+            [
+              "owl"
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          "owl",
+          "auk"
+        ]
+      },
+      {
+        "name": "A missing station makes the threshold unreachable",
+        "args": [
+          [
+            [
+              "finch"
+            ],
+            []
+          ],
+          2
+        ],
+        "expected": []
+      },
+      {
+        "name": "No logs",
+        "args": [
+          [],
+          1
+        ],
+        "expected": []
+      },
+      {
+        "name": "One station can qualify several birds",
+        "args": [
+          [
+            [
+              "pip",
+              "pip",
+              "tern",
+              "pip"
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          "pip",
+          "tern"
+        ]
+      },
+      {
+        "name": "Every station must hear the same code",
+        "args": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "a"
+            ],
+            [
+              "a",
+              "c"
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          "a"
+        ]
+      }
+    ],
+    "followups": [
+      "How would you update the answer if a station corrected its entire log after the census?"
+    ],
+    "hints": [
+      "Maintain a separate first-appearance order if you convert an entire log to a set.",
+      "Alternatively, visit observations in order and remember the last station that counted each code."
+    ],
+    "solutions": [
+      {
+        "title": "Check each species across logs",
+        "time": "O((d + 1) × (s + n))",
+        "space": "O(d)",
+        "explanation": "Collect d unique species in reading order. For each code, test membership once in each of the s logs containing n observations in total.",
+        "code": "def station_census(logs: list[list[str]], threshold: int) -> list[str]:\n    codes = dict.fromkeys(code for log in logs for code in log)\n    selected = []\n    for code in codes:\n        if sum(code in log for log in logs) >= threshold:\n            selected.append(code)\n    return selected\n"
+      },
+      {
+        "title": "Remember each last station",
+        "time": "O(s + n) expected",
+        "space": "O(d)",
+        "explanation": "Visit the s stations and n observations in order. A code earns credit only when its last station changes. Keeping the d counters in insertion order preserves the first sighting.",
+        "code": "def station_census(logs: list[list[str]], threshold: int) -> list[str]:\n    last_seen = {}\n    counts = {}\n    for station, log in enumerate(logs):\n        for code in log:\n            if last_seen.get(code) != station:\n                counts[code] = counts.get(code, 0) + 1\n                last_seen[code] = station\n    return [code for code, count in counts.items() if count >= threshold]\n"
+      }
+    ]
+  },
+  {
+    "title": "Unsealed Sample Boxes",
+    "difficulty": "Medium",
+    "tags": [
+      "Grouping",
+      "Arrays",
+      "Hash Table"
+    ],
+    "signature": "def loose_samples(labels: list[str], size: int) -> list[int]:",
+    "description": "Each incoming sample goes into the open box for its label. Once a box holds exactly size samples, seal it and start a fresh box for that label. Each label has its own boxes. Return the zero-based arrival indices of all samples still in unsealed boxes after the final arrival, sorted by increasing arrival index.",
+    "constraints": [
+      "0 <= len(labels) <= 50,000",
+      "Every label has 1 to 10 lowercase English letters.",
+      "1 <= size <= 50,000"
+    ],
+    "tests": [
+      {
+        "name": "A later box may contain the only loose sample",
+        "args": [
+          [
+            "red",
+            "red",
+            "red"
+          ],
+          2
+        ],
+        "expected": [
+          2
+        ]
+      },
+      {
+        "name": "Loose samples from different labels interleave",
+        "args": [
+          [
+            "b",
+            "a",
+            "b",
+            "c",
+            "a",
+            "c",
+            "a"
+          ],
+          3
+        ],
+        "expected": [
+          0,
+          2,
+          3,
+          5
+        ]
+      },
+      {
+        "name": "A perfect fill leaves no loose samples",
+        "args": [
+          [
+            "q",
+            "p",
+            "p",
+            "q"
+          ],
+          2
+        ],
+        "expected": []
+      },
+      {
+        "name": "An empty delivery",
+        "args": [
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "name": "One sample seals a box",
+        "args": [
+          [
+            "x",
+            "y",
+            "y"
+          ],
+          1
+        ],
+        "expected": []
+      },
+      {
+        "name": "The box is larger than the delivery",
+        "args": [
+          [
+            "y",
+            "x",
+            "y"
+          ],
+          4
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "Only the last partial group matters",
+        "args": [
+          [
+            "a",
+            "b",
+            "a",
+            "a",
+            "a",
+            "b",
+            "b",
+            "a"
+          ],
+          2
+        ],
+        "expected": [
+          6,
+          7
+        ]
+      }
+    ],
+    "followups": [
+      "If arrivals cannot be replayed, how could you keep only the indices still in open boxes?"
+    ],
+    "hints": [
+      "If a label occurs m times, divide m by size. The remainder gives the number of loose samples for that label.",
+      "A backward scan encounters those last samples first. Reverse the resulting list to restore arrival order."
+    ],
+    "solutions": [
+      {
+        "title": "Group by label and sort the leftovers",
+        "time": "O(n + k log(k + 1)) expected",
+        "space": "O(n)",
+        "explanation": "Keep each group in arrival order. Slice off the completed boxes and sort the k remaining indices globally.",
+        "code": "def loose_samples(labels: list[str], size: int) -> list[int]:\n    groups = {}\n    for i, label in enumerate(labels):\n        groups.setdefault(label, []).append(i)\n\n    loose = []\n    for group in groups.values():\n        sealed = len(group) // size * size\n        loose.extend(group[sealed:])\n    return sorted(loose)\n"
+      },
+      {
+        "title": "Count and scan backward",
+        "time": "O(n) expected",
+        "space": "O(d) excluding output",
+        "explanation": "Reduce total counts to the number of unsealed samples for each of the d distinct labels. In reverse order take exactly that many from each label.",
+        "code": "def loose_samples(labels: list[str], size: int) -> list[int]:\n    from collections import Counter\n\n    remaining = Counter(labels)\n    for label in remaining:\n        remaining[label] %= size\n\n    loose = []\n    for i in range(len(labels) - 1, -1, -1):\n        label = labels[i]\n        if remaining[label] > 0:\n            loose.append(i)\n            remaining[label] -= 1\n    loose.reverse()\n    return loose\n"
+      }
+    ]
+  },
+  {
+    "title": "Lantern Restart Logs",
+    "difficulty": "Easy",
+    "tags": [
+      "Streaming",
+      "Hash Table",
+      "Simulation"
+    ],
+    "signature": "def restart_times(lamps: list[str], cooldown: int) -> list[int]:",
+    "description": "A controller requests one lantern restart at each second i, starting at second 0. The target is lamps[i]. The first request for any lantern succeeds. Later requests for that lantern succeed only when at least cooldown seconds have elapsed since its most recent successful restart. Ignored requests have no effect. Return the seconds of all successful restarts in increasing order.",
+    "constraints": [
+      "0 <= len(lamps) <= 2,000",
+      "Each lantern identifier contains 1 to 8 lowercase English letters.",
+      "0 <= cooldown <= 10,000"
+    ],
+    "tests": [
+      {
+        "name": "Ignored requests do not reset the timer",
+        "args": [
+          [
+            "a",
+            "a",
+            "a",
+            "a"
+          ],
+          3
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "name": "Different lanterns cool independently",
+        "args": [
+          [
+            "b",
+            "a",
+            "b",
+            "b",
+            "a"
+          ],
+          3
+        ],
+        "expected": [
+          0,
+          1,
+          3,
+          4
+        ]
+      },
+      {
+        "name": "Equality at the boundary permits a restart",
+        "args": [
+          [
+            "x",
+            "y",
+            "x"
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "No requests",
+        "args": [
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "name": "Zero delay",
+        "args": [
+          [
+            "p",
+            "p",
+            "p"
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "Only first requests pass a long cooldown",
+        "args": [
+          [
+            "z",
+            "z",
+            "t",
+            "r",
+            "t",
+            "z"
+          ],
+          20
+        ],
+        "expected": [
+          0,
+          2,
+          3
+        ]
+      }
+    ],
+    "followups": [
+      "How could the controller discard stale entries while processing an unlimited stream of identifiers?"
+    ],
+    "hints": [
+      "Only successful restart times can affect a future request.",
+      "Store the earliest allowed second for each lantern and update it only on success."
+    ],
+    "solutions": [
+      {
+        "title": "Search recent successes",
+        "time": "O(n²)",
+        "space": "O(1) excluding output",
+        "explanation": "Look backward through successful times until the cooldown interval ends. An equal lantern inside this interval blocks the request.",
+        "code": "def restart_times(lamps: list[str], cooldown: int) -> list[int]:\n    successes = []\n    for second, lamp in enumerate(lamps):\n        blocked = False\n        for previous in reversed(successes):\n            if second - previous >= cooldown:\n                break\n            if lamps[previous] == lamp:\n                blocked = True\n                break\n        if not blocked:\n            successes.append(second)\n    return successes\n"
+      },
+      {
+        "title": "Per-lantern deadlines",
+        "time": "O(n) expected",
+        "space": "O(d) for d lanterns",
+        "explanation": "A successful request sets the next permissible time for its lantern. The default deadline of zero allows every first request.",
+        "code": "def restart_times(lamps: list[str], cooldown: int) -> list[int]:\n    ready = {}\n    successes = []\n    for second, lamp in enumerate(lamps):\n        if second >= ready.get(lamp, 0):\n            successes.append(second)\n            ready[lamp] = second + cooldown\n    return successes\n"
+      }
+    ]
+  },
+  {
+    "title": "Reserve Ink Reading",
+    "difficulty": "Easy",
+    "tags": [
+      "Streaming",
+      "Arrays"
+    ],
+    "signature": "def reserve_levels(readings: list[int]) -> list[int]:",
+    "description": "An ink monitor shows a reserve estimate after each reading. The estimate is the second-largest distinct level observed so far, or -1 until two distinct levels have appeared. Return the sequence of estimates, including one for the first reading if present. Repeating a level does not give it another rank.",
+    "constraints": [
+      "0 <= len(readings) <= 2,000",
+      "0 <= readings[i] <= 1,000,000"
+    ],
+    "tests": [
+      {
+        "name": "A repeat of the high mark leaves the reserve unchanged",
+        "args": [
+          [
+            5,
+            2,
+            5,
+            4
+          ]
+        ],
+        "expected": [
+          -1,
+          2,
+          2,
+          4
+        ]
+      },
+      {
+        "name": "A new high moves the old high into reserve",
+        "args": [
+          [
+            0,
+            3,
+            7,
+            8
+          ]
+        ],
+        "expected": [
+          -1,
+          0,
+          3,
+          7
+        ]
+      },
+      {
+        "name": "A single level never creates a reserve",
+        "args": [
+          [
+            6,
+            6,
+            6
+          ]
+        ],
+        "expected": [
+          -1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "name": "Empty stream",
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "A falling sequence keeps its second level",
+        "args": [
+          [
+            9,
+            6,
+            4,
+            2
+          ]
+        ],
+        "expected": [
+          -1,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "name": "Zero is a valid reserve",
+        "args": [
+          [
+            2,
+            0,
+            0,
+            1,
+            8
+          ]
+        ],
+        "expected": [
+          -1,
+          0,
+          0,
+          1,
+          2
+        ]
+      }
+    ],
+    "followups": [
+      "How would you maintain the kth-largest distinct level for a fixed k using space proportional to k?"
+    ],
+    "hints": [
+      "The largest value is ineligible as its own reserve.",
+      "Track two distinct leaders. A new record displaces the old one into second place."
+    ],
+    "solutions": [
+      {
+        "title": "Sort the observed levels",
+        "time": "O(n² log(n + 1))",
+        "space": "O(n)",
+        "explanation": "Store distinct levels and recompute the ranking at each step. In ascending order the second-to-last entry is the reserve.",
+        "code": "def reserve_levels(readings: list[int]) -> list[int]:\n    levels = set()\n    result = []\n    for level in readings:\n        levels.add(level)\n        ranked = sorted(levels)\n        result.append(ranked[-2] if len(ranked) >= 2 else -1)\n    return result\n"
+      },
+      {
+        "title": "Maintain two leaders",
+        "time": "O(n)",
+        "space": "O(1) excluding output",
+        "explanation": "Since levels are nonnegative, -1 represents an empty rank. Only a new record or a level strictly between the two leaders can change the reserve.",
+        "code": "def reserve_levels(readings: list[int]) -> list[int]:\n    highest = reserve = -1\n    result = []\n    for level in readings:\n        if level > highest:\n            highest, reserve = level, highest\n        elif reserve < level < highest:\n            reserve = level\n        result.append(reserve)\n    return result\n"
+      }
+    ]
+  },
+  {
+    "title": "Alternating Dye Tests",
+    "difficulty": "Medium",
+    "tags": [
+      "Prefix Sums",
+      "Arrays"
+    ],
+    "signature": "def dye_scores(samples: list[int], tests: list[list[int]]) -> list[int]:",
+    "description": "For each test [left, right], combine the dye readings at zero-based indices left through right, inclusive. Add the first reading in that test, subtract the next, and continue alternating signs. The first sign is positive even when left is odd. Return one score per test in the given order.",
+    "constraints": [
+      "1 <= len(samples) <= 30,000",
+      "Every sample is between 0 and 10,000.",
+      "0 <= len(tests) <= 30,000",
+      "Every test satisfies 0 <= left <= right < len(samples)."
+    ],
+    "tests": [
+      {
+        "name": "Each test starts by adding its own first sample",
+        "args": [
+          [
+            8,
+            3,
+            6,
+            4
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          11,
+          1
+        ]
+      },
+      {
+        "name": "An odd starting index flips the overall sign",
+        "args": [
+          [
+            1,
+            2,
+            8
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          -6,
+          7
+        ]
+      },
+      {
+        "name": "Single samples retain their values",
+        "args": [
+          [
+            4,
+            3
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          3
+        ]
+      },
+      {
+        "name": "An empty test plan",
+        "args": [
+          [
+            2
+          ],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "name": "The same interval can be tested twice",
+        "args": [
+          [
+            9,
+            5,
+            8,
+            2
+          ],
+          [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          10,
+          10
+        ]
+      },
+      {
+        "name": "An even number of equal samples cancels",
+        "args": [
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          6
+        ]
+      }
+    ],
+    "followups": [
+      "What would change if a test alternated in blocks of two positive and two negative samples?"
+    ],
+    "hints": [
+      "Pretend there is one permanent alternating sign pattern starting at sample zero.",
+      "Subtract two prefix totals. If the queried interval begins on a minus sign, negate the difference."
+    ],
+    "solutions": [
+      {
+        "title": "Evaluate every test",
+        "time": "O(q + L)",
+        "space": "O(1) excluding output",
+        "explanation": "Loop over the L total sampled positions across q tests, resetting the sign at the start of each test.",
+        "code": "def dye_scores(samples: list[int], tests: list[list[int]]) -> list[int]:\n    scores = []\n    for left, right in tests:\n        score = 0\n        sign = 1\n        for i in range(left, right + 1):\n            score += sign * samples[i]\n            sign = -sign\n        scores.append(score)\n    return scores\n"
+      },
+      {
+        "title": "Signed prefix totals",
+        "time": "O(n + q)",
+        "space": "O(n) excluding output",
+        "explanation": "Use prefix[k] for the signed sum of the first k samples. The difference for an interval has the desired signs when left is even and the opposite signs when left is odd.",
+        "code": "def dye_scores(samples: list[int], tests: list[list[int]]) -> list[int]:\n    prefix = [0]\n    for i, sample in enumerate(samples):\n        signed = sample if i % 2 == 0 else -sample\n        prefix.append(prefix[-1] + signed)\n\n    scores = []\n    for left, right in tests:\n        value = prefix[right + 1] - prefix[left]\n        scores.append(value if left % 2 == 0 else -value)\n    return scores\n"
+      }
+    ]
+  },
+  {
+    "title": "Greenhouse Shade Plans",
+    "difficulty": "Medium",
+    "tags": [
+      "Difference Array",
+      "Prefix Sums"
+    ],
+    "signature": "def shade_levels(base: list[int], plans: list[list[int]]) -> list[int]:",
+    "description": "Each greenhouse bed starts with a shade percentage. A plan [left, right, change] adds a signed number of percentage points to each bed from left through right, inclusive, using zero-based indices. All plans take effect together. After every contribution has been added, clamp each total to the interval from 0 to 100 inclusive. Return the final percentages in bed order.",
+    "constraints": [
+      "1 <= len(base) <= 50,000",
+      "0 <= base[i] <= 100",
+      "0 <= len(plans) <= 50,000",
+      "Each plan satisfies 0 <= left <= right < len(base) and -100 <= change <= 100."
+    ],
+    "tests": [
+      {
+        "name": "Two shade cloths overlap at one bed",
+        "args": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            [
+              0,
+              1,
+              12
+            ],
+            [
+              1,
+              2,
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          22,
+          39,
+          37
+        ]
+      },
+      {
+        "name": "Opposite changes cancel before clamping",
+        "args": [
+          [
+            95,
+            5
+          ],
+          [
+            [
+              0,
+              0,
+              20
+            ],
+            [
+              0,
+              1,
+              -20
+            ],
+            [
+              1,
+              1,
+              20
+            ]
+          ]
+        ],
+        "expected": [
+          95,
+          5
+        ]
+      },
+      {
+        "name": "Final totals respect both limits",
+        "args": [
+          [
+            3,
+            90
+          ],
+          [
+            [
+              0,
+              0,
+              -4
+            ],
+            [
+              1,
+              1,
+              50
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          100
+        ]
+      },
+      {
+        "name": "Original levels with no plans",
+        "args": [
+          [
+            0,
+            50,
+            100
+          ],
+          []
+        ],
+        "expected": [
+          0,
+          50,
+          100
+        ]
+      },
+      {
+        "name": "An adjustment can end at the last bed",
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            [
+              0,
+              2,
+              10
+            ],
+            [
+              2,
+              2,
+              -5
+            ]
+          ]
+        ],
+        "expected": [
+          10,
+          10,
+          5
+        ]
+      },
+      {
+        "name": "Several plans for one bed",
+        "args": [
+          [
+            50
+          ],
+          [
+            [
+              0,
+              0,
+              -60
+            ],
+            [
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ]
+        ],
+        "expected": [
+          3
+        ]
+      }
+    ],
+    "followups": [
+      "How could you return only the beds whose unclamped shade lies outside the permitted interval?"
+    ],
+    "hints": [
+      "Every plan begins contributing at left and stops immediately after right.",
+      "Use an extra slot after the last bed for end markers. A running sum recovers all active contributions."
+    ],
+    "solutions": [
+      {
+        "title": "Apply all contributions",
+        "time": "O(n + L)",
+        "space": "O(n)",
+        "explanation": "Make a working copy for the n bed totals and visit all L positions covered by the plans, counting overlaps. Clamp once when the totals are complete.",
+        "code": "def shade_levels(base: list[int], plans: list[list[int]]) -> list[int]:\n    totals = base.copy()\n    for left, right, change in plans:\n        for i in range(left, right + 1):\n            totals[i] += change\n    return [max(0, min(100, total)) for total in totals]\n"
+      },
+      {
+        "title": "Mark the plan boundaries",
+        "time": "O(n + p)",
+        "space": "O(n)",
+        "explanation": "Record a start and a cancellation for each of the p plans. At bed i the running sum of these markers equals the net change for that bed.",
+        "code": "def shade_levels(base: list[int], plans: list[list[int]]) -> list[int]:\n    delta = [0] * (len(base) + 1)\n    for left, right, change in plans:\n        delta[left] += change\n        delta[right + 1] -= change\n\n    active = 0\n    levels = []\n    for i, initial in enumerate(base):\n        active += delta[i]\n        levels.append(max(0, min(100, initial + active)))\n    return levels\n"
+      }
+    ]
+  },
+  {
+    "title": "Warehouse Cart Dock",
+    "difficulty": "Medium",
+    "tags": [
+      "Arrays",
+      "Prefix Sums",
+      "Greedy"
+    ],
+    "signature": "def cart_dock(trips: list[int]) -> int:",
+    "description": "Storage bays sit one unit apart along a straight aisle, numbered from 0. Choose one bay as a cart dock. Bay i requires trips[i] one-way trips from the dock, each costing the absolute difference between the two bay indices. Return the dock index with the least total travel cost. If several docks tie, return the smallest index. A dock may be placed at a bay with no trips.",
+    "constraints": [
+      "1 <= len(trips) <= 50,000",
+      "0 <= trips[i] <= 1,000,000"
+    ],
+    "tests": [
+      {
+        "name": "One busy bay pulls the dock rightward",
+        "args": [
+          [
+            2,
+            0,
+            5
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "name": "A flat stretch of optimal docks favors its left edge",
+        "args": [
+          [
+            0,
+            2,
+            0,
+            2,
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "name": "With no trips every bay ties",
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "name": "A single bay",
+        "args": [
+          [
+            17
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "name": "The middle serves both ends",
+        "args": [
+          [
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "name": "A distant heavy bay just balances the rest",
+        "args": [
+          [
+            2,
+            3,
+            0,
+            0,
+            5
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "name": "The last bay is busiest but has less than half",
+        "args": [
+          [
+            3,
+            3,
+            0,
+            5
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "followups": [
+      "If consecutive bays have different positive distances, would that change the best dock index? Explain why."
+    ],
+    "hints": [
+      "What happens to the total cost when the dock moves one bay to the right?",
+      "Trips at or left of the current dock become one unit longer. Trips to the right become one unit shorter."
+    ],
+    "solutions": [
+      {
+        "title": "Price every possible dock",
+        "time": "O(n²)",
+        "space": "O(1)",
+        "explanation": "Compute the weighted distance for each candidate. A strict improvement updates the chosen dock, preserving the earliest optimum.",
+        "code": "def cart_dock(trips: list[int]) -> int:\n    best_dock = 0\n    best_cost = float('inf')\n    for dock in range(len(trips)):\n        cost = sum(count * abs(bay - dock) for bay, count in enumerate(trips))\n        if cost < best_cost:\n            best_dock = dock\n            best_cost = cost\n    return best_dock\n"
+      },
+      {
+        "title": "Find the first balanced prefix",
+        "time": "O(n)",
+        "space": "O(1)",
+        "explanation": "Moving right costs the trips at or left of the current bay minus the trips farther right. This difference never decreases. The earliest prefix with at least half the trips marks the first dock where moving right cannot improve the cost.",
+        "code": "def cart_dock(trips: list[int]) -> int:\n    total = sum(trips)\n    left_trips = 0\n    for dock, count in enumerate(trips):\n        left_trips += count\n        if 2 * left_trips >= total:\n            return dock\n    return 0\n"
+      }
+    ]
+  },
+  {
+    "title": "Meter Audit Blocks",
+    "difficulty": "Medium",
+    "tags": [
+      "Prefix Sums",
+      "Hash Table",
+      "Counting"
+    ],
+    "signature": "def audit_count(deltas: list[int], target: int, minimum: int) -> int:",
+    "description": "A meter log records signed changes. An audit block is a consecutive sequence of entries with length at least minimum and sum exactly equal to target. Return the number of such blocks. Different start or end indices identify different blocks, and overlapping blocks count separately. A minimum longer than the log gives zero.",
+    "constraints": [
+      "0 <= len(deltas) <= 50,000",
+      "Each change is between -10,000 and 10,000.",
+      "-1,000,000 <= target <= 1,000,000",
+      "1 <= minimum <= 50,001"
+    ],
+    "tests": [
+      {
+        "name": "Two neighboring pairs cancel",
+        "args": [
+          [
+            2,
+            -2,
+            2
+          ],
+          0,
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "name": "Three overlapping blocks match",
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          0,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "name": "A matching single entry is too short",
+        "args": [
+          [
+            5,
+            -1,
+            1
+          ],
+          5,
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "name": "An empty log",
+        "args": [
+          [],
+          0,
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "name": "The minimum exceeds the log length",
+        "args": [
+          [
+            2,
+            3
+          ],
+          5,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "name": "A negative total can recur",
+        "args": [
+          [
+            -2,
+            1,
+            -2,
+            1
+          ],
+          -1,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "name": "Every nonempty block qualifies",
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          0,
+          1
+        ],
+        "expected": 10
+      }
+    ],
+    "followups": [
+      "How would you enforce both a minimum and a maximum block length in the same scan?"
+    ],
+    "hints": [
+      "Write each block sum as the difference between two prefix totals.",
+      "For an exclusive end e, add prefix[e - minimum] to the eligible starting totals before counting matches."
+    ],
+    "solutions": [
+      {
+        "title": "Extend each starting point",
+        "time": "O(n²)",
+        "space": "O(1)",
+        "explanation": "Fix a start and maintain the running total as the end advances. Test both the length and the sum for every block.",
+        "code": "def audit_count(deltas: list[int], target: int, minimum: int) -> int:\n    count = 0\n    for start in range(len(deltas)):\n        total = 0\n        for end in range(start, len(deltas)):\n            total += deltas[end]\n            if end - start + 1 >= minimum and total == target:\n                count += 1\n    return count\n"
+      },
+      {
+        "title": "Delay the eligible prefixes",
+        "time": "O(n) expected",
+        "space": "O(n)",
+        "explanation": "For each exclusive end, admit the newly eligible prefix and retain all earlier ones. The number of stored prefixes equal to the end total minus target is exactly the number of matching starts.",
+        "code": "def audit_count(deltas: list[int], target: int, minimum: int) -> int:\n    prefix = [0]\n    for change in deltas:\n        prefix.append(prefix[-1] + change)\n\n    counts = {}\n    matches = 0\n    for end in range(minimum, len(prefix)):\n        eligible = prefix[end - minimum]\n        counts[eligible] = counts.get(eligible, 0) + 1\n        matches += counts.get(prefix[end] - target, 0)\n    return matches\n"
+      }
+    ]
+  },
+  {
+    "title": "Counterweight Settings",
+    "difficulty": "Medium",
+    "tags": [
+      "Prefix Sums",
+      "Intervals",
+      "Arrays"
+    ],
+    "signature": "def starting_heights(moves: list[int], ceiling: int) -> list[int]:",
+    "description": "A platform starts at an unknown integer height. Each signed move changes its height by that many units. The starting height and every height after a move must be between 0 and ceiling inclusive. Return [lowest, highest] for the full range of valid starting heights, using equal endpoints for a single choice. If no starting height works, return an empty list.",
+    "constraints": [
+      "0 <= len(moves) <= 5,000",
+      "-5,000 <= moves[i] <= 5,000",
+      "0 <= ceiling <= 5,000"
+    ],
+    "tests": [
+      {
+        "name": "Both lower and upper limits narrow the choices",
+        "args": [
+          [
+            -2,
+            5,
+            -1
+          ],
+          8
+        ],
+        "expected": [
+          2,
+          5
+        ]
+      },
+      {
+        "name": "The platform can exactly span the shaft",
+        "args": [
+          [
+            4,
+            -4
+          ],
+          4
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Even a return to the start can cross a limit",
+        "args": [
+          [
+            6,
+            -6
+          ],
+          5
+        ],
+        "expected": []
+      },
+      {
+        "name": "No moves leave every height available",
+        "args": [
+          [],
+          7
+        ],
+        "expected": [
+          0,
+          7
+        ]
+      },
+      {
+        "name": "A stationary platform fits at zero",
+        "args": [
+          [
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "A long descent restricts only the lower end",
+        "args": [
+          [
+            -1,
+            -2,
+            -1
+          ],
+          9
+        ],
+        "expected": [
+          4,
+          9
+        ]
+      },
+      {
+        "name": "The total excursion can exceed the shaft",
+        "args": [
+          [
+            -3,
+            4,
+            1
+          ],
+          4
+        ],
+        "expected": []
+      }
+    ],
+    "followups": [
+      "What if every move had its own allowed interval for the height immediately after it?"
+    ],
+    "hints": [
+      "Starting one unit higher shifts every intermediate height up by one.",
+      "Record the smallest and largest displacement from the start, including zero before any movement."
+    ],
+    "solutions": [
+      {
+        "title": "Try every starting height",
+        "time": "O((ceiling + 1) × (n + 1))",
+        "space": "O(1)",
+        "explanation": "Simulate the entire path for each possible start. The first and last successful candidates are the requested bounds.",
+        "code": "def starting_heights(moves: list[int], ceiling: int) -> list[int]:\n    lowest = highest = None\n    for start in range(ceiling + 1):\n        height = start\n        for move in moves:\n            height += move\n            if not 0 <= height <= ceiling:\n                break\n        else:\n            if lowest is None:\n                lowest = start\n            highest = start\n    return [] if lowest is None else [lowest, highest]\n"
+      },
+      {
+        "title": "Bound the displacement",
+        "time": "O(n)",
+        "space": "O(1)",
+        "explanation": "Every intermediate height is the starting height plus a prefix sum. The lowest displacement fixes the minimum safe start. The highest fixes the maximum. Their intersection is a single integer interval or empty.",
+        "code": "def starting_heights(moves: list[int], ceiling: int) -> list[int]:\n    low = high = displacement = 0\n    for move in moves:\n        displacement += move\n        low = min(low, displacement)\n        high = max(high, displacement)\n\n    first = -low\n    last = ceiling - high\n    return [first, last] if first <= last else []\n"
+      }
+    ]
+  },
+  {
+    "title": "Paired Bell Rehearsal",
+    "difficulty": "Medium",
+    "tags": [
+      "Two Pointers",
+      "Greedy",
+      "Arrays"
+    ],
+    "signature": "def paired_bells(low: list[int], high: list[int], tolerance: int) -> list[list[int]]:",
+    "description": "Two bells ring at the times in low and high, each already sorted in nondecreasing order. Process low rings from first to last. Match each to the earliest unused high ring whose time differs by at most tolerance, or skip the low ring if none qualifies. Return the matched zero-based index pairs [low_index, high_index] in processing order. Equal times represent separate rings, with smaller indices used first.",
+    "constraints": [
+      "0 <= len(low), len(high) <= 30,000",
+      "Times are integers from 0 through 1,000,000.",
+      "0 <= tolerance <= 1,000,000"
+    ],
+    "tests": [
+      {
+        "name": "The earliest eligible ring can be farther away",
+        "args": [
+          [
+            10
+          ],
+          [
+            7,
+            10
+          ],
+          3
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "A low ring can go unmatched and a later one can succeed",
+        "args": [
+          [
+            1,
+            8,
+            12
+          ],
+          [
+            4,
+            7,
+            13
+          ],
+          1
+        ],
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "name": "Duplicate times pair in index order",
+        "args": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          0
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "No high rings",
+        "args": [
+          [
+            1,
+            3
+          ],
+          [],
+          4
+        ],
+        "expected": []
+      },
+      {
+        "name": "No low rings",
+        "args": [
+          [],
+          [
+            4,
+            6
+          ],
+          1
+        ],
+        "expected": []
+      },
+      {
+        "name": "Tolerance is inclusive on both sides",
+        "args": [
+          [
+            5,
+            10
+          ],
+          [
+            3,
+            12
+          ],
+          2
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "A future high ring stays available",
+        "args": [
+          [
+            2,
+            8
+          ],
+          [
+            8
+          ],
+          0
+        ],
+        "expected": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "followups": [
+      "How could you process the two sorted sequences as iterators with just one pending ring per bell?"
+    ],
+    "hints": [
+      "A high ring that is already too early can never match a later low ring.",
+      "Advance the high pointer past stale rings. If the next one is too late, preserve it for a later low ring."
+    ],
+    "solutions": [
+      {
+        "title": "Search unused rings",
+        "time": "O(n × m + n + m)",
+        "space": "O(m) excluding output",
+        "explanation": "Track the m high rings with a used flag. For each of the n low rings, scanning from index zero finds the first available eligible ring.",
+        "code": "def paired_bells(low: list[int], high: list[int], tolerance: int) -> list[list[int]]:\n    used = [False] * len(high)\n    pairs = []\n    for i, time in enumerate(low):\n        for j, other in enumerate(high):\n            if not used[j] and abs(time - other) <= tolerance:\n                used[j] = True\n                pairs.append([i, j])\n                break\n    return pairs\n"
+      },
+      {
+        "title": "Advance through sorted rings",
+        "time": "O(n + m)",
+        "space": "O(1) excluding output",
+        "explanation": "Once stale high rings are discarded, the first remaining high ring is either a match or too late. The two indices only move forward through the n low and m high rings.",
+        "code": "def paired_bells(low: list[int], high: list[int], tolerance: int) -> list[list[int]]:\n    pairs = []\n    j = 0\n    for i, time in enumerate(low):\n        while j < len(high) and high[j] < time - tolerance:\n            j += 1\n        if j < len(high) and high[j] <= time + tolerance:\n            pairs.append([i, j])\n            j += 1\n    return pairs\n"
+      }
+    ]
+  },
+  {
+    "title": "Shared Observatory Access",
+    "difficulty": "Medium",
+    "tags": [
+      "Intervals",
+      "Two Pointers"
+    ],
+    "signature": "def shared_minutes(doors: list[list[int]], lens: list[list[int]]) -> int:",
+    "description": "Each list contains sorted access periods [start, end] in whole minutes. A period covers start and stops just before end. Within a list, periods never overlap but may touch. Visitors can observe only while both the doors and the lens are available. Return the total number of usable minutes across the day. Periods meeting only at an endpoint contribute zero.",
+    "constraints": [
+      "0 <= len(doors), len(lens) <= 720",
+      "Each period satisfies 0 <= start < end <= 1,440.",
+      "In each list the next start is at least the preceding end."
+    ],
+    "tests": [
+      {
+        "name": "One lens period spans two door openings",
+        "args": [
+          [
+            [
+              10,
+              25
+            ],
+            [
+              30,
+              40
+            ]
+          ],
+          [
+            [
+              20,
+              35
+            ]
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "name": "Periods touching at minute eight share no time",
+        "args": [
+          [
+            [
+              3,
+              8
+            ]
+          ],
+          [
+            [
+              8,
+              12
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Adjacent periods cover each minute once",
+        "args": [
+          [
+            [
+              0,
+              10
+            ],
+            [
+              10,
+              20
+            ]
+          ],
+          [
+            [
+              4,
+              12
+            ],
+            [
+              12,
+              18
+            ]
+          ]
+        ],
+        "expected": 14
+      },
+      {
+        "name": "No open doors",
+        "args": [
+          [],
+          [
+            [
+              0,
+              1440
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "name": "No lens availability",
+        "args": [
+          [
+            [
+              0,
+              1440
+            ]
+          ],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "name": "A full day",
+        "args": [
+          [
+            [
+              0,
+              1440
+            ]
+          ],
+          [
+            [
+              0,
+              1440
+            ]
+          ]
+        ],
+        "expected": 1440
+      },
+      {
+        "name": "Repeated short sessions",
+        "args": [
+          [
+            [
+              2,
+              7
+            ],
+            [
+              8,
+              11
+            ],
+            [
+              19,
+              25
+            ]
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            [
+              6,
+              11
+            ],
+            [
+              20,
+              21
+            ]
+          ]
+        ],
+        "expected": 7
+      }
+    ],
+    "followups": [
+      "How would you compute the number of usable minutes if the two lists could contain overlapping periods within themselves?"
+    ],
+    "hints": [
+      "Two periods share the minutes between their later start and earlier end, if that interval is positive.",
+      "After checking an overlap, the period ending first cannot intersect any later period in the other list."
+    ],
+    "solutions": [
+      {
+        "title": "Mark individual minutes",
+        "time": "O(n + m + D)",
+        "space": "O(D)",
+        "explanation": "Use one flag per minute of the D-minute day for door access. Count flagged minutes inside lens periods. Nonoverlap within each schedule bounds its total marked minutes by D.",
+        "code": "def shared_minutes(doors: list[list[int]], lens: list[list[int]]) -> int:\n    open_minutes = [False] * 1440\n    for start, end in doors:\n        for minute in range(start, end):\n            open_minutes[minute] = True\n\n    total = 0\n    for start, end in lens:\n        for minute in range(start, end):\n            total += open_minutes[minute]\n    return total\n"
+      },
+      {
+        "title": "Intersect current periods",
+        "time": "O(n + m)",
+        "space": "O(1)",
+        "explanation": "Compare the current door and lens periods, add the length of any overlap, then retire whichever period ends first. Retire both when their ends tie.",
+        "code": "def shared_minutes(doors: list[list[int]], lens: list[list[int]]) -> int:\n    i = j = total = 0\n    while i < len(doors) and j < len(lens):\n        a, b = doors[i]\n        c, d = lens[j]\n        total += max(0, min(b, d) - max(a, c))\n        if b <= d:\n            i += 1\n        if d <= b:\n            j += 1\n    return total\n"
+      }
+    ]
+  },
+  {
+    "title": "Twin Spool Orders",
+    "difficulty": "Medium",
+    "tags": [
+      "Two Pointers",
+      "Binary Search",
+      "Sorting"
+    ],
+    "signature": "def spool_choices(red: list[int], blue: list[int], minimum: int, maximum: int) -> int:",
+    "description": "A weaving kit needs one red spool and one blue spool. Their lengths must add up to a value between minimum and maximum inclusive. Each input entry represents a distinct physical spool, even if several lengths are equal. Return the number of possible kits, counting each pair of indices once. The input lists may be unsorted.",
+    "constraints": [
+      "0 <= len(red), len(blue) <= 30,000",
+      "Every length is an integer between 1 and 1,000,000.",
+      "0 <= minimum <= maximum <= 2,000,000"
+    ],
+    "tests": [
+      {
+        "name": "Both ends of the allowed interval count",
+        "args": [
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            4
+          ],
+          5,
+          7
+        ],
+        "expected": 3
+      },
+      {
+        "name": "Identical spools are separate choices",
+        "args": [
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            6,
+            6
+          ],
+          10,
+          10
+        ],
+        "expected": 6
+      },
+      {
+        "name": "Unsorted bins can still form exact kits",
+        "args": [
+          [
+            8,
+            1,
+            3
+          ],
+          [
+            6,
+            1,
+            8
+          ],
+          9,
+          9
+        ],
+        "expected": 3
+      },
+      {
+        "name": "A missing color rules out all kits",
+        "args": [
+          [],
+          [
+            2,
+            5
+          ],
+          1,
+          9
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Lengths miss a narrow interval",
+        "args": [
+          [
+            8,
+            7
+          ],
+          [
+            4,
+            3
+          ],
+          1,
+          9
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Every combination works",
+        "args": [
+          [
+            9,
+            1,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          0,
+          14
+        ],
+        "expected": 6
+      }
+    ],
+    "followups": [
+      "When the blue bin is much larger than the red bin, which bin should you sort for the binary search approach?"
+    ],
+    "hints": [
+      "Fix one red length and translate the interval into a range of eligible blue lengths.",
+      "Another option is to count all pairs at most maximum and subtract those at most minimum minus one."
+    ],
+    "solutions": [
+      {
+        "title": "Search the blue bin",
+        "time": "O((n + m) log(m + 2))",
+        "space": "O(m)",
+        "explanation": "Sort the m blue lengths. For each of n red lengths, binary search for the first allowed blue length and the first one beyond the allowed range. The index gap counts duplicates correctly.",
+        "code": "def spool_choices(red: list[int], blue: list[int], minimum: int, maximum: int) -> int:\n    from bisect import bisect_left, bisect_right\n\n    ordered = sorted(blue)\n    total = 0\n    for length in red:\n        left = bisect_left(ordered, minimum - length)\n        right = bisect_right(ordered, maximum - length)\n        total += right - left\n    return total\n"
+      },
+      {
+        "title": "Sweep two thresholds",
+        "time": "O(n log(n + 2) + m log(m + 2))",
+        "space": "O(n + m)",
+        "explanation": "Sort each bin. As red lengths increase, the largest allowed blue index can only fall. For each upper bound the sweep counts every eligible pair once.",
+        "code": "def spool_choices(red: list[int], blue: list[int], minimum: int, maximum: int) -> int:\n    reds = sorted(red)\n    blues = sorted(blue)\n\n    def at_most(limit: int) -> int:\n        j = len(blues) - 1\n        count = 0\n        for length in reds:\n            while j >= 0 and length + blues[j] > limit:\n                j -= 1\n            count += j + 1\n        return count\n\n    return at_most(maximum) - at_most(minimum - 1)\n"
+      }
+    ]
+  },
+  {
+    "title": "Two Loading Chutes",
+    "difficulty": "Medium",
+    "tags": [
+      "Two Pointers",
+      "Prefix Sums",
+      "Arrays"
+    ],
+    "signature": "def load_counts(left: list[int], right: list[int], limit: int) -> list[int]:",
+    "description": "Each chute holds packages in front-to-back order, with one positive weight per package. Load any prefix from each chute, possibly empty, with combined weight at most limit. Maximize the number of packages loaded. If several plans load the same number, prefer more packages from the left chute. Return [left_count, right_count]. Packages cannot be skipped.",
+    "constraints": [
+      "0 <= len(left), len(right) <= 30,000",
+      "Each package weighs between 1 and 1,000,000.",
+      "0 <= limit <= 100,000,000,000"
+    ],
+    "tests": [
+      {
+        "name": "Light packages behind a heavy front must wait",
+        "args": [
+          [
+            8,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          6
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "name": "Three packages fit either way, so take one from the left",
+        "args": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          7
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "Both prefixes together beat either chute alone",
+        "args": [
+          [
+            2,
+            2,
+            9
+          ],
+          [
+            1,
+            6
+          ],
+          5
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "name": "Nothing fits",
+        "args": [
+          [
+            5
+          ],
+          [
+            6
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "One chute is empty",
+        "args": [
+          [],
+          [
+            2,
+            4,
+            5
+          ],
+          6
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "name": "An exact fill takes everything",
+        "args": [
+          [
+            5,
+            6
+          ],
+          [
+            8,
+            3
+          ],
+          22
+        ],
+        "expected": [
+          2,
+          2
+        ]
+      },
+      {
+        "name": "Both chutes are empty",
+        "args": [
+          [],
+          [],
+          11
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      }
+    ],
+    "followups": [
+      "How would you break ties by smallest combined weight before preferring the left chute?"
+    ],
+    "hints": [
+      "For each feasible left prefix, only the longest right prefix that fits can be optimal.",
+      "Increasing the left count can only decrease the maximum feasible right count."
+    ],
+    "solutions": [
+      {
+        "title": "Binary search right prefixes",
+        "time": "O(m + n log(m + 2))",
+        "space": "O(m)",
+        "explanation": "Build strictly increasing prefix weights for the m right packages. For each feasible prefix of the n left packages, find the largest right count that fits. Updating on ties favors larger left counts.",
+        "code": "def load_counts(left: list[int], right: list[int], limit: int) -> list[int]:\n    from bisect import bisect_right\n    from itertools import accumulate\n\n    weights = list(accumulate(right, initial=0))\n    best = [0, 0]\n    for i, weight in enumerate(accumulate(left, initial=0)):\n        if weight > limit:\n            break\n        j = bisect_right(weights, limit - weight) - 1\n        if i + j >= sum(best):\n            best = [i, j]\n    return best\n"
+      },
+      {
+        "title": "Trade right packages for left ones",
+        "time": "O(n + m)",
+        "space": "O(1)",
+        "explanation": "Begin with the whole right chute. For each successive left prefix, remove right packages from the back just until the load fits. No removed package can fit at a later step with a longer left prefix.",
+        "code": "def load_counts(left: list[int], right: list[int], limit: int) -> list[int]:\n    j = len(right)\n    weight = sum(right)\n    best = [0, 0]\n    for i in range(len(left) + 1):\n        if i:\n            weight += left[i - 1]\n        while j and weight > limit:\n            j -= 1\n            weight -= right[j]\n        if weight > limit:\n            break\n        if i + j >= sum(best):\n            best = [i, j]\n    return best\n"
+      }
+    ]
+  },
+  {
+    "title": "Evenly Lit Exhibit",
+    "difficulty": "Easy",
+    "tags": [
+      "Sliding Window",
+      "Arrays"
+    ],
+    "signature": "def exhibit_start(lux: list[int], width: int, target: int) -> int:",
+    "description": "A curator must choose exactly width consecutive display spots. Each chosen spot contributes a penalty equal to the absolute difference between its light reading and target. Return the zero-based starting index of the block with the lowest sum of penalties. When several blocks tie, return the earliest start. Return -1 if there are too few spots.",
+    "constraints": [
+      "0 <= len(lux) <= 4,000",
+      "0 <= lux[i], target <= 10,000",
+      "1 <= width <= 5,000"
+    ],
+    "tests": [
+      {
+        "name": "The best pair sits in the middle",
+        "args": [
+          [
+            2,
+            9,
+            11,
+            19
+          ],
+          2,
+          10
+        ],
+        "expected": 1
+      },
+      {
+        "name": "High and low readings incur separate penalties",
+        "args": [
+          [
+            0,
+            20,
+            11,
+            11
+          ],
+          2,
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "name": "An equal penalty keeps the earliest start",
+        "args": [
+          [
+            8,
+            12,
+            8
+          ],
+          2,
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "name": "The exhibit does not fit",
+        "args": [
+          [
+            9,
+            8
+          ],
+          3,
+          8
+        ],
+        "expected": -1
+      },
+      {
+        "name": "Empty gallery",
+        "args": [
+          [],
+          1,
+          8
+        ],
+        "expected": -1
+      },
+      {
+        "name": "A single spot at the end",
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1,
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "name": "Every spot must be used",
+        "args": [
+          [
+            2,
+            9,
+            1
+          ],
+          3,
+          4
+        ],
+        "expected": 0
+      }
+    ],
+    "followups": [
+      "How would you compute the same answer if readings arrived one at a time and old readings could not be accessed?"
+    ],
+    "hints": [
+      "Convert each light reading to its individual penalty before comparing blocks.",
+      "Moving a block one spot changes only the departing and arriving penalties."
+    ],
+    "solutions": [
+      {
+        "title": "Score each block",
+        "time": "O(n × width)",
+        "space": "O(1)",
+        "explanation": "For every possible start compute the penalty one spot at a time. A strictly smaller penalty is required to replace the earliest winner.",
+        "code": "def exhibit_start(lux: list[int], width: int, target: int) -> int:\n    best = -1\n    minimum = float('inf')\n    for start in range(len(lux) - width + 1):\n        penalty = sum(abs(lux[i] - target) for i in range(start, start + width))\n        if penalty < minimum:\n            minimum = penalty\n            best = start\n    return best\n"
+      },
+      {
+        "title": "Slide the penalty sum",
+        "time": "O(n)",
+        "space": "O(1)",
+        "explanation": "Start with the first full block. Each step removes exactly one old penalty and adds the new one, keeping the same width throughout.",
+        "code": "def exhibit_start(lux: list[int], width: int, target: int) -> int:\n    if width > len(lux):\n        return -1\n    cost = sum(abs(lux[i] - target) for i in range(width))\n    minimum = cost\n    best = 0\n    for end in range(width, len(lux)):\n        cost += abs(lux[end] - target) - abs(lux[end - width] - target)\n        if cost < minimum:\n            minimum = cost\n            best = end - width + 1\n    return best\n"
+      }
+    ]
+  },
+  {
+    "title": "Carousel Inspection",
+    "difficulty": "Medium",
+    "tags": [
+      "Sliding Window",
+      "Circular Arrays"
+    ],
+    "signature": "def carousel_start(faults: list[int], span: int) -> int:",
+    "description": "A carousel has numbered seats in clockwise order. Each seat has a nonnegative number of reported faults. An inspector checks exactly span consecutive seats clockwise, including the starting seat and wrapping from the last seat to seat 0 if needed. Return the zero-based starting seat that covers the most faults in total. On ties choose the smallest starting index.",
+    "constraints": [
+      "1 <= len(faults) <= 5,000",
+      "1 <= span <= len(faults)",
+      "0 <= faults[i] <= 100,000"
+    ],
+    "tests": [
+      {
+        "name": "The best inspection crosses seat zero",
+        "args": [
+          [
+            6,
+            1,
+            0,
+            8
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "name": "Equal totals favor the smaller start",
+        "args": [
+          [
+            4,
+            0,
+            4,
+            0
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "name": "A full lap starts at zero",
+        "args": [
+          [
+            0,
+            8,
+            6,
+            1
+          ],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "name": "A one-seat carousel",
+        "args": [
+          [
+            2
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Inspect only the busiest seat",
+        "args": [
+          [
+            2,
+            1,
+            4,
+            4
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "name": "Two seats after the wrap",
+        "args": [
+          [
+            8,
+            9,
+            0,
+            1,
+            7
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "name": "A stretch wholly inside the array",
+        "args": [
+          [
+            0,
+            2,
+            4,
+            3,
+            1
+          ],
+          3
+        ],
+        "expected": 1
+      }
+    ],
+    "followups": [
+      "What changes if the inspector may make several full laps before checking the last partial lap?"
+    ],
+    "hints": [
+      "The seat at offset k from start i has index (i + k) modulo the number of seats.",
+      "To score the next start, remove the old starting seat and add the seat immediately beyond the old span."
+    ],
+    "solutions": [
+      {
+        "title": "Walk each route",
+        "time": "O(n × span)",
+        "space": "O(1)",
+        "explanation": "Visit every offset for all n possible starts. Modular indexing wraps each path without copying the array.",
+        "code": "def carousel_start(faults: list[int], span: int) -> int:\n    n = len(faults)\n    best = 0\n    maximum = -1\n    for start in range(n):\n        score = sum(faults[(start + k) % n] for k in range(span))\n        if score > maximum:\n            best = start\n            maximum = score\n    return best\n"
+      },
+      {
+        "title": "Slide around the rim",
+        "time": "O(n)",
+        "space": "O(1)",
+        "explanation": "Sum the first span once and update it for each new starting seat. Modulo arithmetic supplies the entering seat even after the window wraps. Strict comparisons keep the earliest start.",
+        "code": "def carousel_start(faults: list[int], span: int) -> int:\n    n = len(faults)\n    score = sum(faults[i] for i in range(span))\n    maximum = score\n    best = 0\n    for start in range(1, n):\n        incoming = (start + span - 1) % n\n        score += faults[incoming] - faults[start - 1]\n        if score > maximum:\n            best = start\n            maximum = score\n    return best\n"
+      }
+    ]
+  },
+  {
+    "title": "Ribbon Pattern Allowance",
+    "difficulty": "Medium",
+    "tags": [
+      "Sliding Window",
+      "Strings",
+      "Counting"
+    ],
+    "signature": "def ribbon_cut(pattern: str, allowance: int) -> list[int]:",
+    "description": "Each letter is a stitch color on a ribbon. In a contiguous cut, the first stitch of each color is free. Every later stitch of that same color costs one token. Find the longest nonempty cut costing at most allowance tokens. Return [start, length] with the earliest zero-based start among ties. An empty ribbon gives [0, 0].",
+    "constraints": [
+      "0 <= len(pattern) <= 40,000",
+      "Colors are lowercase English letters.",
+      "0 <= allowance <= 40,000"
+    ],
+    "tests": [
+      {
+        "name": "Extra stitches of the same color each cost one",
+        "args": [
+          "aaaab",
+          1
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "name": "A free cut can contain many colors",
+        "args": [
+          "abacde",
+          0
+        ],
+        "expected": [
+          1,
+          5
+        ]
+      },
+      {
+        "name": "The earliest equally long cut wins",
+        "args": [
+          "abcabc",
+          1
+        ],
+        "expected": [
+          0,
+          4
+        ]
+      },
+      {
+        "name": "An empty ribbon",
+        "args": [
+          "",
+          3
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "A generous allowance pays for every repeat",
+        "args": [
+          "zzxzx",
+          4
+        ],
+        "expected": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Only one stitch is free in a single color",
+        "args": [
+          "ppp",
+          0
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Two colors can spend the entire allowance",
+        "args": [
+          "aabbcc",
+          2
+        ],
+        "expected": [
+          0,
+          5
+        ]
+      }
+    ],
+    "followups": [
+      "How would you change the update rules if every color came with its own number of free stitches?"
+    ],
+    "hints": [
+      "The cost of a cut equals its length minus its number of distinct colors.",
+      "An added color costs one if already present. Removing a stitch saves one only when another stitch of that color remains."
+    ],
+    "solutions": [
+      {
+        "title": "Grow cuts from every start",
+        "time": "O(n²)",
+        "space": "O(1) for the fixed alphabet",
+        "explanation": "Track the colors seen in each cut. Extension never lowers the cost, so once a cut exceeds the allowance every longer cut at that start also fails.",
+        "code": "def ribbon_cut(pattern: str, allowance: int) -> list[int]:\n    best = [0, 0]\n    for start in range(len(pattern)):\n        colors = set()\n        for end in range(start, len(pattern)):\n            colors.add(pattern[end])\n            length = end - start + 1\n            if length - len(colors) > allowance:\n                break\n            if length > best[1]:\n                best = [start, length]\n    return best\n"
+      },
+      {
+        "title": "Track repeated stitches",
+        "time": "O(n)",
+        "space": "O(1) for the fixed alphabet",
+        "explanation": "Keep counts for the current window. Shrink the left edge until the allowance is met, leaving the longest valid cut ending at the current stitch. Keeping only strictly longer cuts preserves the earliest tie.",
+        "code": "def ribbon_cut(pattern: str, allowance: int) -> list[int]:\n    counts = {}\n    left = cost = 0\n    best = [0, 0]\n    for right, color in enumerate(pattern):\n        counts[color] = counts.get(color, 0) + 1\n        if counts[color] > 1:\n            cost += 1\n        while cost > allowance:\n            leaving = pattern[left]\n            if counts[leaving] > 1:\n                cost -= 1\n            counts[leaving] -= 1\n            left += 1\n        length = right - left + 1\n        if length > best[1]:\n            best = [left, length]\n    return best\n"
+      }
+    ]
+  },
+  {
+    "title": "Return Call Monitor",
+    "difficulty": "Medium",
+    "tags": [
+      "Streaming",
+      "Sliding Window",
+      "Hash Table"
+    ],
+    "signature": "def repeat_callers(times: list[int], callers: list[str], seconds: int) -> list[int]:",
+    "description": "A radio desk logs calls in nondecreasing time order. After processing call i, count the distinct callers with at least two calls in the current time window. The parameter seconds sets its duration. Include exactly the calls j with j <= i and times[i] - seconds < times[j] <= times[i]. Calls with identical timestamps arrive in list order. Return one count per call.",
+    "constraints": [
+      "0 <= len(times) == len(callers) <= 50,000",
+      "0 <= times[i] <= 1,000,000,000",
+      "Each caller is a string of 1 to 8 lowercase English letters.",
+      "1 <= seconds <= 1,000,000,000"
+    ],
+    "tests": [
+      {
+        "name": "A call at the lower boundary has expired",
+        "args": [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            "a",
+            "a",
+            "b"
+          ],
+          3
+        ],
+        "expected": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "Simultaneous calls become visible in order",
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          [
+            "b",
+            "a",
+            "b",
+            "a"
+          ],
+          1
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "A third call gives no extra credit",
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            "p",
+            "p",
+            "p",
+            "q"
+          ],
+          3
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "No calls",
+        "args": [
+          [],
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "name": "A long pause clears the previous callers",
+        "args": [
+          [
+            1,
+            1,
+            2,
+            2,
+            99
+          ],
+          [
+            "q",
+            "q",
+            "b",
+            "b",
+            "q"
+          ],
+          9
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "name": "A caller can leave and reenter the count",
+        "args": [
+          [
+            5,
+            6,
+            8,
+            9,
+            10
+          ],
+          [
+            "x",
+            "x",
+            "x",
+            "x",
+            "y"
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "One-second coverage with distinct times",
+        "args": [
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            "x",
+            "x",
+            "x"
+          ],
+          1
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "followups": [
+      "If past input cannot be read again, what information must you queue to expire calls correctly?"
+    ],
+    "hints": [
+      "For a fixed current time, active calls form a suffix of the observed log.",
+      "The reported count changes only as a caller crosses between one and two active calls."
+    ],
+    "solutions": [
+      {
+        "title": "Recount the active suffix",
+        "time": "O(n²) expected",
+        "space": "O(d) excluding output",
+        "explanation": "For each arrival, walk backward until the first expired call. Count the d or fewer active identities and report how many have at least two entries.",
+        "code": "def repeat_callers(times: list[int], callers: list[str], seconds: int) -> list[int]:\n    from collections import Counter\n\n    answers = []\n    for i, time in enumerate(times):\n        counts = Counter()\n        j = i\n        while j >= 0 and times[j] > time - seconds:\n            counts[callers[j]] += 1\n            j -= 1\n        answers.append(sum(count >= 2 for count in counts.values()))\n    return answers\n"
+      },
+      {
+        "title": "Expire calls incrementally",
+        "time": "O(n) expected",
+        "space": "O(d) excluding output",
+        "explanation": "A left pointer expires each call once. Delete empty counters so storage scales with the maximum number d of active callers. Update the result only when a caller enters or leaves the repeat group.",
+        "code": "def repeat_callers(times: list[int], callers: list[str], seconds: int) -> list[int]:\n    counts = {}\n    left = repeated = 0\n    answers = []\n    for time, caller in zip(times, callers):\n        while times[left] <= time - seconds:\n            old = callers[left]\n            counts[old] -= 1\n            if counts[old] == 1:\n                repeated -= 1\n            if counts[old] == 0:\n                del counts[old]\n            left += 1\n        counts[caller] = counts.get(caller, 0) + 1\n        if counts[caller] == 2:\n            repeated += 1\n        answers.append(repeated)\n    return answers\n"
+      }
+    ]
+  },
+  {
+    "title": "Museum Audio Samplers",
+    "difficulty": "Hard",
+    "tags": [
+      "Sliding Window",
+      "Counting",
+      "Hash Table"
+    ],
+    "signature": "def sampler_count(rooms: list[int], kinds: int, minimum: int, maximum: int) -> int:",
+    "description": "An audio tour is an ordered sequence of room identifiers, with possible returns to earlier rooms. A sampler uses consecutive recordings. Its length must be between minimum and maximum inclusive, and it must cover exactly kinds distinct rooms. Count all valid samplers. Different start or end indices count separately even when the recordings have the same room identifiers. Return zero if none qualify.",
+    "constraints": [
+      "0 <= len(rooms) <= 50,000",
+      "0 <= rooms[i] <= 1,000,000",
+      "1 <= kinds <= 50,000",
+      "1 <= minimum <= maximum <= 50,000"
+    ],
+    "tests": [
+      {
+        "name": "Two lengths can qualify at the same ending",
+        "args": [
+          [
+            1,
+            2,
+            2,
+            3
+          ],
+          2,
+          2,
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "name": "Room returns do not add a distinct room",
+        "args": [
+          [
+            7,
+            9,
+            7,
+            9
+          ],
+          2,
+          3,
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "name": "Singletons and repeated pairs both qualify",
+        "args": [
+          [
+            4,
+            4,
+            6
+          ],
+          1,
+          1,
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "name": "No recordings",
+        "args": [
+          [],
+          2,
+          1,
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Minimum exceeds the whole tour",
+        "args": [
+          [
+            1,
+            2
+          ],
+          2,
+          3,
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Too few distinct rooms",
+        "args": [
+          [
+            8,
+            8,
+            9
+          ],
+          3,
+          1,
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "name": "Only a full four-room segment qualifies",
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          4,
+          1,
+          4
+        ],
+        "expected": 1
+      },
+      {
+        "name": "The length cap cuts off older starts",
+        "args": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          2,
+          2,
+          3
+        ],
+        "expected": 7
+      }
+    ],
+    "followups": [
+      "How would you count samplers containing between two given numbers of distinct rooms, inclusive?"
+    ],
+    "hints": [
+      "Subtract the count with at most kinds minus one distinct rooms from the count with at most kinds. Apply the same length rules to both.",
+      "At each right endpoint, intersect the valid start indices for the distinct limit with those allowed by the minimum and maximum lengths."
+    ],
+    "solutions": [
+      {
+        "title": "Enumerate bounded segments",
+        "time": "O(n × min(n, maximum)) expected",
+        "space": "O(min(n, maximum))",
+        "explanation": "For each start, track distinct room identifiers in a set and stop at the maximum length or the first excess room. A segment already over the distinct limit can never recover by extending.",
+        "code": "def sampler_count(rooms: list[int], kinds: int, minimum: int, maximum: int) -> int:\n    count = 0\n    for start in range(len(rooms)):\n        seen = set()\n        stop = min(len(rooms), start + maximum)\n        for end in range(start, stop):\n            seen.add(rooms[end])\n            if len(seen) > kinds:\n                break\n            if len(seen) == kinds and end - start + 1 >= minimum:\n                count += 1\n    return count\n"
+      },
+      {
+        "title": "Subtract two bounded windows",
+        "time": "O(n) expected",
+        "space": "O(min(n, kinds))",
+        "explanation": "For a distinct limit, shrink until both that limit and the maximum length hold. All later starts also satisfy them. The minimum length supplies the last permissible start, so a single subtraction counts the choices. Subtracting adjacent limits leaves exactly the requested number of rooms.",
+        "code": "def sampler_count(rooms: list[int], kinds: int, minimum: int, maximum: int) -> int:\n    def at_most(limit: int) -> int:\n        counts = {}\n        left = total = 0\n        for right, room in enumerate(rooms):\n            counts[room] = counts.get(room, 0) + 1\n            while len(counts) > limit or right - left + 1 > maximum:\n                old = rooms[left]\n                counts[old] -= 1\n                if counts[old] == 0:\n                    del counts[old]\n                left += 1\n            latest_start = right - minimum + 1\n            total += max(0, latest_start - left + 1)\n        return total\n\n    return at_most(kinds) - at_most(kinds - 1)\n"
+      }
+    ]
+  },
+  {
+    "title": "Level the Festival Deck",
+    "difficulty": "Hard",
+    "tags": [
+      "Sliding Window",
+      "Monotonic Queue",
+      "Arrays"
+    ],
+    "signature": "def deck_section(heights: list[int], budget: int) -> list[int]:",
+    "description": "Select a nonempty consecutive section of deck panels. Bring every panel in that section up to the tallest panel in the section, using one spacer per unit of height added. Lowering a panel is forbidden. With at most budget spacers, return [start, length] for the longest section you can level. Break ties by the earliest zero-based start. If the deck is empty, return [0, 0].",
+    "constraints": [
+      "0 <= len(heights) <= 50,000",
+      "0 <= heights[i] <= 1,000,000",
+      "0 <= budget <= 50,000,000,000"
+    ],
+    "tests": [
+      {
+        "name": "A tall first panel makes the suffix cheaper",
+        "args": [
+          [
+            9,
+            1,
+            3,
+            2
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "name": "Equal-height runs need no spacers",
+        "args": [
+          [
+            4,
+            4,
+            1,
+            1,
+            3
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "name": "The whole deck exactly spends the budget",
+        "args": [
+          [
+            2,
+            5,
+            3,
+            5
+          ],
+          5
+        ],
+        "expected": [
+          0,
+          4
+        ]
+      },
+      {
+        "name": "An empty deck",
+        "args": [
+          [],
+          20
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Only a single panel fits",
+        "args": [
+          [
+            0,
+            9,
+            2,
+            8
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Repeated maximum heights leave the window separately",
+        "args": [
+          [
+            8,
+            8,
+            0,
+            2,
+            2,
+            1
+          ],
+          3
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      },
+      {
+        "name": "A later peak changes every earlier deficit",
+        "args": [
+          [
+            2,
+            3,
+            2,
+            9,
+            8,
+            9
+          ],
+          2
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "name": "Any height is valid alone",
+        "args": [
+          [
+            0
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      }
+    ],
+    "followups": [
+      "How could you adapt the linear scan if each panel also had a different nonnegative installation fee?"
+    ],
+    "hints": [
+      "A section needs its length times its maximum height minus the sum of its heights. Extending a section cannot decrease that cost.",
+      "Keep a running sum and a deque of candidate maximum indices in decreasing height order. Expire old indices as the left edge advances."
+    ],
+    "solutions": [
+      {
+        "title": "Extend each section",
+        "time": "O(n²)",
+        "space": "O(1)",
+        "explanation": "Maintain a running maximum and sum for each start. Extension never makes leveling cheaper, so move to the next start immediately when the budget is exceeded.",
+        "code": "def deck_section(heights: list[int], budget: int) -> list[int]:\n    best = [0, 0]\n    for start in range(len(heights)):\n        peak = total = 0\n        for end in range(start, len(heights)):\n            peak = max(peak, heights[end])\n            total += heights[end]\n            length = end - start + 1\n            if peak * length - total > budget:\n                break\n            if length > best[1]:\n                best = [start, length]\n    return best\n"
+      },
+      {
+        "title": "Keep a decreasing queue of peaks",
+        "time": "O(n)",
+        "space": "O(n)",
+        "explanation": "A later panel at least as tall makes an earlier peak unnecessary because it remains in the window longer. The deque front gives the maximum for the cost check. Shrinking to the first affordable start yields the longest feasible section for each end, with each index added and removed at most once.",
+        "code": "def deck_section(heights: list[int], budget: int) -> list[int]:\n    from collections import deque\n\n    peaks = deque()\n    left = total = 0\n    best = [0, 0]\n    for right, height in enumerate(heights):\n        total += height\n        while peaks and heights[peaks[-1]] <= height:\n            peaks.pop()\n        peaks.append(right)\n\n        while heights[peaks[0]] * (right - left + 1) - total > budget:\n            total -= heights[left]\n            if peaks[0] == left:\n                peaks.popleft()\n            left += 1\n\n        length = right - left + 1\n        if length > best[1]:\n            best = [left, length]\n    return best\n"
+      }
+    ]
+  }
+]

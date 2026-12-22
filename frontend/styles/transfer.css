@@ -1,0 +1,112 @@
+.discussing header .desktop {
+  display: none;
+}
+.filters {
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.filters button {
+  color: var(--muted);
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+.filters [aria-pressed='true'] {
+  background: #193a3c;
+  border-color: #397972;
+  color: var(--mint);
+}
+.picker button {
+  gap: 10px;
+}
+.picker small {
+  flex-shrink: 0;
+}
+.pickerTitle {
+  min-width: 0;
+}
+.pickerTitle small {
+  color: var(--lav);
+}
+.picker button[data-problem='interview:signal'] {
+  border-color: #695c9c;
+}
+.wrapperNote {
+  color: var(--lav);
+  padding: 9px 13px;
+  border-left: 2px solid #766cc5;
+  background: #232344;
+  font-size: 14px;
+  border-radius: 0 9px 9px 0;
+}
+.payloadOverview {
+  display: grid;
+  gap: 5px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.payloadOverview span {
+  color: var(--muted);
+}
+.payload,
+.payloadCase {
+  color: var(--lav);
+  font-size: 14px;
+}
+.payload {
+  margin-bottom: 12px;
+}
+.payload summary,
+.payloadCase summary {
+  cursor: pointer;
+}
+.payload .codebox {
+  margin-top: 7px;
+}
+.payload .codebox pre {
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.expectedPayload {
+  color: var(--mint);
+  margin: 8px 0;
+  font-size: 13px;
+}
+#testBody .payloadFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 10px;
+}
+.payloadFields .payloadCase {
+  grid-column: 1/-1;
+}
+.payloadCase pre {
+  margin-top: 6px;
+}
+.payload-ok {
+  display: block;
+  margin: 9px 0;
+  color: var(--mint);
+}
+#testBody:has(.payloadFields) .caseTabs {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+}
+#testBody:has(.payloadFields) .case {
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 500px) {
+  .picker button {
+    padding: 10px;
+  }
+  .filters button.small {
+    padding: 3px 8px;
+  }
+  .filters {
+    gap: 4px;
+  }
+}
